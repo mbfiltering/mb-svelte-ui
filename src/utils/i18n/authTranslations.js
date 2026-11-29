@@ -76,6 +76,22 @@ export const authTranslations = {
 			ru: 'Аккаунты клиентов',
 			yi: 'קונה־קאָנטעס'
 		},
+		switch_account: {
+			en: 'Switch account',
+			es: 'Cambiar de cuenta',
+			fr: 'Changer de compte',
+			he: 'החלפת חשבון',
+			ru: 'Сменить аккаунт',
+			yi: 'בײַטן קאָנטע'
+		},
+		unlist_accounts: {
+			en: 'Unlist accounts',
+			es: 'Quitar cuentas de la lista',
+			fr: 'Retirer des comptes de la liste',
+			he: 'הסרת חשבונות מהרשימה',
+			ru: 'Убрать аккаунты из списка',
+			yi: 'אַראָפּנעמען קאָנטעס פֿון דער ליסטע'
+		},
 		signing_in: {
 			en: 'Signing in…',
 			es: 'Iniciando sesión…',
