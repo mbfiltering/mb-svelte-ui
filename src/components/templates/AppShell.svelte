@@ -92,7 +92,10 @@
 						this={account.current ? 'div' : 'a'}
 						href={account.current ? undefined : account.href}
 						aria-current={account.current ? 'true' : undefined}
-						class={getNavMenuItemClasses({ color: account.current ? 'azure' : 'gray' })}
+						class={getNavMenuItemClasses({
+							color: account.current ? 'azure' : 'gray',
+							current: account.current
+						})}
 					>
 						<Avatar size="h-7 w-7" owner={account.owner} />
 						<span class="min-w-0 flex-1">
