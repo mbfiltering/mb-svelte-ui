@@ -4,7 +4,6 @@
 	import Avatar from '../atoms/Avatar.svelte';
 	import NavDropdown from '../atoms/NavDropdown.svelte';
 	import HeaderNav from '../molecules/HeaderNav.svelte';
-	import { getNavMenuItemClasses } from '../atoms/navButtonStyles.js';
 
 	/**
 	 * AppShell - Full page layout template.
@@ -24,9 +23,8 @@
 		// Account chip (header, end side): a menu of `accountItems` (NavItem[]), else a link to `userHref`
 		userName = '',
 		accountItems = [],
-		// Accounts to switch to, atop that menu under `accountSwitchLabel`: `[{ label, items: [{ label, detail, href, owner }] }]`
-		accountGroups = [],
-		accountSwitchLabel = 'Switch account',
+		// Other accounts to switch to, plain text links atop that menu: `[{ label, href }]`
+		accountSwitch = [],
 		userHref = '/dashboard',
 		// Crown on the avatar: the signed-in person owns this account
 		userOwner = false,
@@ -82,28 +80,13 @@
 {/snippet}
 
 {#snippet accountList()}
-	<div class="px-3 pt-1.5 pb-1 text-sm font-semibold text-gray-900 dark:text-gray-50">
-		{accountSwitchLabel}
-	</div>
-	{#each accountGroups as group (group.label)}
-		<div class="px-3 pt-1.5 pb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-			{group.label}
-		</div>
-		<ul class="space-y-1.5" aria-label={group.label}>
-			{#each group.items as account (account.href || account.label)}
-				<li>
-					<a href={account.href} class={getNavMenuItemClasses({ color: 'gray' })}>
-						<Avatar size="h-7 w-7" owner={account.owner} />
-						<span class="min-w-0 flex-1">
-							<span class="block truncate">{account.label}</span>
-							{#if account.detail}
-								<span class="block truncate text-xs font-normal opacity-75">{account.detail}</span>
-							{/if}
-						</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
+	{#each accountSwitch as account (account.href)}
+		<a
+			href={account.href}
+			class="g2 block truncate rounded-lg px-3 py-1.5 text-sm font-medium text-azure-700 hover:underline dark:text-azure-400"
+		>
+			{account.label}
+		</a>
 	{/each}
 {/snippet}
 
@@ -158,7 +141,7 @@
 						title={homeLabel}
 						className="group flex max-w-full items-center gap-2 rounded-lg"
 						dropdownClassName="max-w-[calc(100vw-2rem)]"
-						panelTop={accountGroups.length ? accountList : undefined}
+						panelTop={accountSwitch.length ? accountList : undefined}
 					>
 						{#snippet trigger(isOpen)}
 							{@render chip()}

@@ -76,21 +76,29 @@ export const authTranslations = {
 			ru: 'Аккаунты клиентов',
 			yi: 'קונה־קאָנטעס'
 		},
-		switch_account: {
-			en: 'Switch account',
-			es: 'Cambiar de cuenta',
-			fr: 'Changer de compte',
-			he: 'החלפת חשבון',
-			ru: 'Сменить аккаунт',
-			yi: 'בײַטן קאָנטע'
+		switch_to: {
+			en: 'Switch to {name}',
+			es: 'Cambiar a {name}',
+			fr: 'Passer à {name}',
+			he: 'מעבר אל {name}',
+			ru: 'Перейти в {name}',
+			yi: 'איבערגיין צו {name}'
 		},
-		unlist_accounts: {
-			en: 'Unlist accounts',
-			es: 'Quitar cuentas de la lista',
-			fr: 'Retirer des comptes de la liste',
-			he: 'הסרת חשבונות מהרשימה',
-			ru: 'Убрать аккаунты из списка',
-			yi: 'אַראָפּנעמען קאָנטעס פֿון דער ליסטע'
+		admin_account_note: {
+			en: '(admin account)',
+			es: '(cuenta de administrador)',
+			fr: '(compte administrateur)',
+			he: '(חשבון מנהל)',
+			ru: '(аккаунт администратора)',
+			yi: '(אַדמיניסטראַטאָר־קאָנטע)'
+		},
+		my_accounts: {
+			en: 'My accounts',
+			es: 'Mis cuentas',
+			fr: 'Mes comptes',
+			he: 'החשבונות שלי',
+			ru: 'Мои аккаунты',
+			yi: 'מײַנע קאָנטעס'
 		},
 		signing_in: {
 			en: 'Signing in…',

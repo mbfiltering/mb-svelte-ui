@@ -2951,8 +2951,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 | ----------------- | ---------- | -------------- | ------------------------------------------------------------------ |
 | `userName`        | string     | `''`           | Signed-in account, shown beside the avatar (e.g. `tagintl`, a name) |
 | `accountItems`    | `NavItem[]`| `[]`           | The account chip's menu (e.g. Manage accounts, Sign out). Empty makes the chip a link to `userHref` |
-| `accountGroups`   | array      | `[]`           | Other accounts to switch to, listed above `accountItems` under `accountSwitchLabel`: `[{ label, items: [{ label, detail, href, owner }] }]`. Leave out the current account |
-| `accountSwitchLabel` | string   | `'Switch account'` | Heading over `accountGroups` |
+| `accountSwitch`   | array      | `[]`           | Other accounts to switch to, plain text links above `accountItems`: `[{ label, href }]`. The app writes the whole label ("Switch to …") and leaves out the current account |
 | `userHref`        | string     | `/dashboard`   | Where the chip links when there is no `accountItems`               |
 | `userOwner`       | bool       | `false`        | Crown on the avatar (`Avatar`'s `owner`): the signed-in person owns the account |
 | `homeLabel`       | string     | `'Home'`       | Accessible name for the chip; pass a translated string             |
