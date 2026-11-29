@@ -19,15 +19,10 @@ export function getNavButtonStateClasses(disabled = false) {
  * Full-width labelled row used inside a nav popover — the NavDropdown panel and
  * the HeaderNav hamburger menu, which must look like one another.
  *
- * `current` is the row already selected: no hover, no pointer.
- *
- * @param {{ color?: string, disabled?: boolean, current?: boolean, className?: string }} item
+ * @param {{ color?: string, disabled?: boolean, className?: string }} item
  */
 export function getNavMenuItemClasses(item = {}) {
-	const color = getNavButtonColorClasses(item.color);
-	const colorClasses = item.current ? color.replace(/\s*\S*hover:\S+/g, '') : color;
-	const stateClasses = item.current ? 'cursor-default' : getNavButtonStateClasses(item.disabled);
-	return `g2 flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-start text-sm font-medium transition-colors ${colorClasses} ${stateClasses} ${item.className || ''}`;
+	return `g2 flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-start text-sm font-medium transition-colors ${getNavButtonColorClasses(item.color)} ${getNavButtonStateClasses(item.disabled)} ${item.className || ''}`;
 }
 
 /** Shared shell for a nav popover panel: the dropdown and the hamburger menu. */

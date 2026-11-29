@@ -1,5 +1,5 @@
 <script>
-	import { Check, ChevronDown } from '@lucide/svelte';
+	import { ChevronDown } from '@lucide/svelte';
 	import SvgIcon from '../atoms/SvgIcon.svelte';
 	import Avatar from '../atoms/Avatar.svelte';
 	import NavDropdown from '../atoms/NavDropdown.svelte';
@@ -24,8 +24,9 @@
 		// Account chip (header, end side): a menu of `accountItems` (NavItem[]), else a link to `userHref`
 		userName = '',
 		accountItems = [],
-		// Accounts to switch to, atop that menu: `[{ label, items: [{ label, detail, href, owner, current }] }]`
+		// Accounts to switch to, atop that menu under `accountSwitchLabel`: `[{ label, items: [{ label, detail, href, owner }] }]`
 		accountGroups = [],
+		accountSwitchLabel = 'Switch account',
 		userHref = '/dashboard',
 		// Crown on the avatar: the signed-in person owns this account
 		userOwner = false,
@@ -81,6 +82,9 @@
 {/snippet}
 
 {#snippet accountList()}
+	<div class="px-3 pt-1.5 pb-1 text-sm font-semibold text-gray-900 dark:text-gray-50">
+		{accountSwitchLabel}
+	</div>
 	{#each accountGroups as group (group.label)}
 		<div class="px-3 pt-1.5 pb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
 			{group.label}
@@ -88,15 +92,7 @@
 		<ul class="space-y-1.5" aria-label={group.label}>
 			{#each group.items as account (account.href || account.label)}
 				<li>
-					<svelte:element
-						this={account.current ? 'div' : 'a'}
-						href={account.current ? undefined : account.href}
-						aria-current={account.current ? 'true' : undefined}
-						class={getNavMenuItemClasses({
-							color: account.current ? 'azure' : 'gray',
-							current: account.current
-						})}
-					>
+					<a href={account.href} class={getNavMenuItemClasses({ color: 'gray' })}>
 						<Avatar size="h-7 w-7" owner={account.owner} />
 						<span class="min-w-0 flex-1">
 							<span class="block truncate">{account.label}</span>
@@ -104,10 +100,7 @@
 								<span class="block truncate text-xs font-normal opacity-75">{account.detail}</span>
 							{/if}
 						</span>
-						{#if account.current}
-							<Check size={18} strokeWidth={2} class="shrink-0" aria-hidden="true" />
-						{/if}
-					</svelte:element>
+					</a>
 				</li>
 			{/each}
 		</ul>
