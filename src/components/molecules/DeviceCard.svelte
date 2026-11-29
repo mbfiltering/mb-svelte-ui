@@ -26,6 +26,8 @@
 		onSyncStart = null,
 		onSyncEnd = null,
 		labels = {},
+		// Extra lines under the device info, inside the row link.
+		details = undefined,
 		// Aliased: the `actions` snippet below would otherwise shadow this prop.
 		actions: actionsSnippet = undefined
 	} = $props();
@@ -144,6 +146,7 @@
 		{#if showNote && note}
 			<p class="mt-1 truncate text-xs italic text-amber-600 dark:text-amber-400">{note}</p>
 		{/if}
+		{#if details}{@render details()}{/if}
 	{/snippet}
 
 	{#snippet actions()}

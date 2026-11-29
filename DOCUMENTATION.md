@@ -1536,6 +1536,7 @@ Device-focused list item built on top of `ListCard`, with plan and payment badge
 | `onSyncEnd`          | `function` | `null`         | Called with the derived device id when sync finishes               |
 | `labels`             | `object`   | `{}`           | Label overrides for built-in copy                                  |
 | `actions`            | `snippet`  | -              | Optional trailing actions snippet, rendered before the sync button |
+| `details`            | `snippet`  | -              | Extra lines under the device info, inside the row link             |
 
 **Recognized device fields:**
 
