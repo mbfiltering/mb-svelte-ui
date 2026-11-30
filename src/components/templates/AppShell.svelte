@@ -23,11 +23,12 @@
 		// Account chip (header, end side): a menu of `accountItems` (NavItem[]), else a link to `userHref`
 		userName = '',
 		accountItems = [],
-		// Other accounts to switch to, atop that menu: `[{ label, detail, href, owner, tag }]` (see Avatar for owner/tag)
+		// Other accounts to switch to, atop that menu: `[{ label, detail, href, owner, technician }]` (see Avatar)
 		accountSwitch = [],
 		userHref = '/dashboard',
-		// Crown on the avatar: the signed-in person owns this account
+		// Crown on the avatar: the signed-in person owns this account; wrench: a technician account
 		userOwner = false,
+		userTechnician = false,
 		homeLabel = 'Home',
 
 		// Nav (header, end side) — see HeaderNav for the NavItem shape
@@ -66,6 +67,7 @@
 {#snippet chip()}
 	<Avatar
 		owner={userOwner}
+		technician={userTechnician}
 		className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
 	/>
 	{#if userName}
@@ -80,8 +82,9 @@
 {/snippet}
 
 {#snippet accountList()}
-	<!-- Styled as the account chip; indented, with an arrow on hover pointing at the one you go into -->
-	<ul class="mb-2 space-y-2 ps-6">
+	<!-- Styled as the account chip; indented, with an arrow on hover pointing at the one you go into.
+	     Spaced so a crown clears the row above. -->
+	<ul class="mb-3 space-y-4 ps-6 pt-2">
 		{#each accountSwitch as account (account.href)}
 			<li>
 				<a href={account.href} class="g2 group relative flex items-center gap-2 rounded-lg">
@@ -92,7 +95,7 @@
 					/>
 					<Avatar
 						owner={account.owner}
-						tag={account.tag}
+						technician={account.technician}
 						className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
 					/>
 					<span class="min-w-0 flex-1">
