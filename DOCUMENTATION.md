@@ -202,6 +202,7 @@ Circular identity mark with a plain-SVG person glyph. Used by `AppShell`'s accou
 | `className` | string | `''`       | Additional classes (hover states, ring, margin)                       |
 | `ariaLabel` | string | `''`       | Give it a name only when it stands alone; empty keeps it `aria-hidden` |
 | `owner`     | bool   | `false`    | Small crown on the circle's top edge: the signed-in person owns the account |
+| `tag`       | string | `''`       | A word in small capitals under the circle, e.g. the translated "Admin" for an admin account |
 
 **Usage:**
 
@@ -2951,7 +2952,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 | ----------------- | ---------- | -------------- | ------------------------------------------------------------------ |
 | `userName`        | string     | `''`           | Signed-in account, shown beside the avatar (e.g. `tagintl`, a name) |
 | `accountItems`    | `NavItem[]`| `[]`           | The account chip's menu (e.g. Manage accounts, Sign out). Empty makes the chip a link to `userHref` |
-| `accountSwitch`   | array      | `[]`           | Other accounts to switch to, plain text links above `accountItems`: `[{ label, href }]`. The app writes the whole label ("Switch to …") and leaves out the current account |
+| `accountSwitch`   | array      | `[]`           | Other accounts to switch to, above `accountItems`, indented with an arrow on hover: `[{ label, detail, href, owner, tag }]` (`owner`, `tag` as on Avatar). Leave out the current account |
 | `userHref`        | string     | `/dashboard`   | Where the chip links when there is no `accountItems`               |
 | `userOwner`       | bool       | `false`        | Crown on the avatar (`Avatar`'s `owner`): the signed-in person owns the account |
 | `homeLabel`       | string     | `'Home'`       | Accessible name for the chip; pass a translated string             |

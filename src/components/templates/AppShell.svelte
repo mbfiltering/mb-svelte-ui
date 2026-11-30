@@ -1,5 +1,6 @@
 <script>
-	import { ChevronDown } from '@lucide/svelte';
+	import { ArrowRight, ChevronDown } from '@lucide/svelte';
+	import { getNavMenuItemClasses } from '../atoms/navButtonStyles.js';
 	import SvgIcon from '../atoms/SvgIcon.svelte';
 	import Avatar from '../atoms/Avatar.svelte';
 	import NavDropdown from '../atoms/NavDropdown.svelte';
@@ -23,7 +24,7 @@
 		// Account chip (header, end side): a menu of `accountItems` (NavItem[]), else a link to `userHref`
 		userName = '',
 		accountItems = [],
-		// Other accounts to switch to, plain text links atop that menu: `[{ label, href }]`
+		// Other accounts to switch to, atop that menu: `[{ label, detail, href, owner, tag }]` (see Avatar for owner/tag)
 		accountSwitch = [],
 		userHref = '/dashboard',
 		// Crown on the avatar: the signed-in person owns this account
@@ -80,14 +81,30 @@
 {/snippet}
 
 {#snippet accountList()}
-	{#each accountSwitch as account (account.href)}
-		<a
-			href={account.href}
-			class="g2 block truncate rounded-lg px-3 py-1.5 text-sm font-medium text-azure-700 hover:underline dark:text-azure-400"
-		>
-			{account.label}
-		</a>
-	{/each}
+	<!-- Indented, with an arrow on hover pointing at the one you go into -->
+	<ul class="mb-1.5 space-y-1.5 ps-6">
+		{#each accountSwitch as account (account.href)}
+			<li>
+				<a
+					href={account.href}
+					class={getNavMenuItemClasses({ color: 'gray', className: 'group relative' })}
+				>
+					<ArrowRight
+						size={16}
+						class="absolute -start-5 top-1/2 -translate-y-1/2 text-azure-700 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 dark:text-azure-400"
+						aria-hidden="true"
+					/>
+					<Avatar size="h-7 w-7" owner={account.owner} tag={account.tag} />
+					<span class="min-w-0 flex-1">
+						<span class="block truncate">{account.label}</span>
+						{#if account.detail}
+							<span class="block truncate text-xs font-normal opacity-75">{account.detail}</span>
+						{/if}
+					</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
 {/snippet}
 
 <!-- `--mb-header-h` is the sticky header's own height, published so that

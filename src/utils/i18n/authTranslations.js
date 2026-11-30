@@ -76,21 +76,13 @@ export const authTranslations = {
 			ru: 'Аккаунты клиентов',
 			yi: 'קונה־קאָנטעס'
 		},
-		switch_to: {
-			en: 'Switch to {name}',
-			es: 'Cambiar a {name}',
-			fr: 'Passer à {name}',
-			he: 'מעבר אל {name}',
-			ru: 'Перейти в {name}',
-			yi: 'איבערגיין צו {name}'
-		},
-		admin_account_note: {
-			en: '(admin account)',
-			es: '(cuenta de administrador)',
-			fr: '(compte administrateur)',
-			he: '(חשבון מנהל)',
-			ru: '(аккаунт администратора)',
-			yi: '(אַדמיניסטראַטאָר־קאָנטע)'
+		admin_tag: {
+			en: 'Admin',
+			es: 'Admin',
+			fr: 'Admin',
+			he: 'מנהל',
+			ru: 'Админ',
+			yi: 'אַדמין'
 		},
 		my_accounts: {
 			en: 'My accounts',
