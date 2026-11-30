@@ -1,6 +1,5 @@
 <script>
 	import { ArrowRight, ChevronDown } from '@lucide/svelte';
-	import { getNavMenuItemClasses } from '../atoms/navButtonStyles.js';
 	import SvgIcon from '../atoms/SvgIcon.svelte';
 	import Avatar from '../atoms/Avatar.svelte';
 	import NavDropdown from '../atoms/NavDropdown.svelte';
@@ -81,24 +80,28 @@
 {/snippet}
 
 {#snippet accountList()}
-	<!-- Indented, with an arrow on hover pointing at the one you go into -->
-	<ul class="mb-1.5 space-y-1.5 ps-6">
+	<!-- Styled as the account chip; indented, with an arrow on hover pointing at the one you go into -->
+	<ul class="mb-2 space-y-2 ps-6">
 		{#each accountSwitch as account (account.href)}
 			<li>
-				<a
-					href={account.href}
-					class={getNavMenuItemClasses({ color: 'gray', className: 'group relative' })}
-				>
+				<a href={account.href} class="g2 group relative flex items-center gap-2 rounded-lg">
 					<ArrowRight
 						size={16}
-						class="absolute -start-5 top-1/2 -translate-y-1/2 text-azure-700 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 dark:text-azure-400"
+						class="absolute -start-5 top-1/2 -translate-y-1/2 text-azure-700 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 dark:text-azure-500"
 						aria-hidden="true"
 					/>
-					<Avatar size="h-7 w-7" owner={account.owner} tag={account.tag} />
+					<Avatar
+						owner={account.owner}
+						tag={account.tag}
+						className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
+					/>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate">{account.label}</span>
+						<span
+							class="block truncate text-sm leading-normal font-semibold text-azure-700 transition-colors group-hover:text-azure-900 dark:text-azure-500 dark:group-hover:text-azure-100"
+							>{account.label}</span
+						>
 						{#if account.detail}
-							<span class="block truncate text-xs font-normal opacity-75">{account.detail}</span>
+							<span class="block truncate text-xs text-gray-600 dark:text-gray-300">{account.detail}</span>
 						{/if}
 					</span>
 				</a>
