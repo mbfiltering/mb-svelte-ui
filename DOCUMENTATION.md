@@ -2894,6 +2894,8 @@ page keeps both images behind CSS and hydration swaps in the single one.
 
 Complex page template with sidebar navigation, magic search, and section content.
 
+Three layouts: a bottom tab bar on phones; from `sm`, a narrow icon rail with the `header` above the content; from `lgv` (1024px wide **and** 768px tall), a wide sidebar with the `header` and labelled tabs. A short laptop screen keeps the rail, so the tabs are not squeezed under the header.
+
 **Import:**
 
 ```svelte
