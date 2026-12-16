@@ -29,6 +29,46 @@
 	// Import Lucide Info icon
 	import { Info } from '@lucide/svelte';
 
+	let trigger = $state(null);
+
+	/**
+	 * The bubble is moved to `<body>` and placed with `position: fixed`, so a
+	 * scrolling or transformed ancestor (a `Modal` body) cannot clip it. It sits
+	 * above the trigger, or below it when there is no room above, and follows
+	 * the trigger while anything scrolls or the window resizes.
+	 */
+	function floatToBody(node) {
+		document.body.appendChild(node);
+		const arrow = node.querySelector('[data-arrow]');
+		const GAP = 10;
+		const place = () => {
+			if (!trigger) return;
+			const r = trigger.getBoundingClientRect();
+			const below = r.top < node.offsetHeight + GAP;
+			const half = node.offsetWidth / 2;
+			const center = r.left + r.width / 2;
+			const left = Math.min(Math.max(center, half + 4), window.innerWidth - half - 4);
+			node.style.left = `${left}px`;
+			node.style.top = below ? `${r.bottom + GAP}px` : `${r.top - GAP}px`;
+			node.style.transform = below ? 'translateX(-50%)' : 'translate(-50%, -100%)';
+			arrow.style.left = `${center - left + half}px`;
+			arrow.classList.toggle('top-full', !below);
+			arrow.classList.toggle('border-t-gray-700', !below);
+			arrow.classList.toggle('bottom-full', below);
+			arrow.classList.toggle('border-b-gray-700', below);
+		};
+		place();
+		window.addEventListener('scroll', place, true);
+		window.addEventListener('resize', place);
+		return {
+			destroy() {
+				window.removeEventListener('scroll', place, true);
+				window.removeEventListener('resize', place);
+				node.remove();
+			}
+		};
+	}
+
 	/** 1.4.13: the bubble has to be dismissible without moving the pointer. */
 	function handleKeydown(event) {
 		if (event.key === 'Escape' && showTooltip) {
@@ -44,6 +84,7 @@
 		     and touch, not only by hovering a pointer over it. -->
 		<div class="info-helper relative inline-block">
 			<button
+				bind:this={trigger}
 				type="button"
 				class="flex cursor-help items-center rounded-full text-gray-400 transition-colors hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
 				aria-label={ariaLabel}
@@ -64,11 +105,13 @@
 				<div
 					id={tooltipId}
 					role="tooltip"
-					class="absolute bottom-full left-1/2 z-40 mb-2 -translate-x-1/2 -translate-y-2 transform whitespace-normal"
+					use:floatToBody
+					class="pointer-events-none fixed z-70 whitespace-normal"
 				>
-					<!-- Arrow -->
+					<!-- Arrow; side and offset are set by floatToBody -->
 					<div
-						class="absolute top-full left-1/2 -translate-x-1/2 transform border-8 border-transparent border-t-gray-700"
+						data-arrow
+						class="absolute -translate-x-1/2 transform border-8 border-transparent"
 						aria-hidden="true"
 					></div>
 					<!-- Tooltip Content -->
