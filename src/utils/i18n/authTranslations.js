@@ -8,7 +8,7 @@
  * "Ingresar"). These are the strings that were the same string all along, so
  * they are authored here once rather than six times per app.
  *
- * The house rules they encode — see `mb-specs/resources/STYLE-GUIDE.md`:
+ * The house rules they encode — see `mb-specs/dev-resources/STYLE-GUIDE.md`:
  *   - "Sign in" / "Sign out", never "log in" or "login"
  *   - two words for the verb, hyphenated before a noun ("sign-in code")
  *   - sentence case, so a button reads "Sign in" and not "Sign In"

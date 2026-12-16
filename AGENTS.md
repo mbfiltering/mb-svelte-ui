@@ -2,11 +2,12 @@
 
 > **Living Document**: Any AI agent making changes to this repository, or receives new maxims from the human, **must** update this file accordingly.
 
-> **Design rules live in [STYLE-GUIDE.md](../mb-specs/resources/STYLE-GUIDE.md), in the `mb-specs`
+> **Design rules live in [STYLE-GUIDE.md](../mb-specs/dev-resources/STYLE-GUIDE.md), in the `mb-specs`
 > repo** — the palette, light↔dark mappings, corners, fonts, RTL, accessibility and
 > browser tab titles, for this package *and* every app that consumes it. It is the
 > canonical copy and it is estate-wide, which is why it does not live here; every repo's
-> docs point at it. Add a style rule there, not here.
+> docs point at it. Add a style rule there, not here. Its **How we judge a screen**
+> section is the reasoning to carry into a new component.
 
 ---
 
@@ -100,7 +101,7 @@ here, in the component:
   control, `role="alert"`, `CircleAlert` so the state is not colour alone.
 
 Known gaps, tracked in
-[`mb-specs/resources/WCAG-AA-AUDIT-2026-08.md`](../mb-specs/resources/WCAG-AA-AUDIT-2026-08.md):
+[`mb-specs/audits/WCAG-AA-audit-2026-08.md`](../mb-specs/audits/WCAG-AA-audit-2026-08.md):
 the `-500` palette steps fail 4.5:1 as text and under white text, `CheckBox` /
 `RadioButton` draw no focus ring, and `SearchableList`'s result count is not a
 live region. Read that file before changing a colour or a list component.
@@ -317,7 +318,7 @@ negotiable:
 - **Never on `rounded`/`rounded-sm` (≤ 4px)** — the arc is too short to read.
 
 The reasoning, the `--g2-scale` compensation and the browser-support story are in
-[STYLE-GUIDE.md](../mb-specs/resources/STYLE-GUIDE.md#corners--g2-is-the-house-style); the per-component
+[STYLE-GUIDE.md](../mb-specs/dev-resources/STYLE-GUIDE.md#corners--g2-is-the-house-style); the per-component
 list is in [DOCUMENTATION.md](DOCUMENTATION.md#css-classes-reference).
 
 ---
@@ -514,7 +515,7 @@ vocabulary). Both shapes below resolve through the same `t` / `tr` / `getTransla
 four ways — "Login", "Log In", "Sign In", "Logout", "Log out", "Sign out" all shipped at
 once, and the five translations inherited the drift on top of their own. The house rule is
 "Sign in" / "Sign out", sentence case, hyphenated before a noun ("sign-in code"); the
-reasoning and the enforcement live in `../mb-specs/resources/STYLE-GUIDE.md`. Each app
+reasoning and the enforcement live in `../mb-specs/dev-resources/STYLE-GUIDE.md`. Each app
 registers it beside its locale loaders. **Consumers must not re-author these keys
 locally** — locale-first wins over key-first, so a local copy shadows the shared one
 silently, which is exactly the failure this namespace exists to remove.
