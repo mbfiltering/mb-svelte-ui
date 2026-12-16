@@ -2280,6 +2280,8 @@ and the host marks it done. Only a tick can be taken back (`onundo`), so
 unfinished step, and again when `startKey` changes; finishing a step lands on the
 next unfinished one; turning a page moves focus onto it.
 
+A flow can sit behind a question asked first, outside the numbered steps (which install, why it is being removed). The host draws that page with the same control row, and `onBackFromStart` gives the wizard's first step a Previous that goes back to it, so the pages before and inside the flow page the same way. `InstallWalkthrough` passes the prop through.
+
 ```svelte
 <Wizard
 	steps={[
@@ -2311,6 +2313,7 @@ next unfinished one; turning a page moves focus onto it.
 | `headingLevel` | `1 | 2` | `1` | Of the phrase |
 | `framed` | `boolean` | `true` | Draw the step in its own card; off inside a popup |
 | `autoAdvance` | `boolean` | `false` | A step proved while on screen moves on by itself after 1.5 s; focus stays put |
+| `onBackFromStart` | `() => void` | | Previous on the first step too, leaving the wizard: for a flow entered from a page before it (a question whose answer chose the flow). Without it the first step has no Previous |
 
 `progress` is `{ completed, total, current, onSummary }`.
 

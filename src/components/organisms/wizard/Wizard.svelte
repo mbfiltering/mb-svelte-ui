@@ -64,6 +64,9 @@
 	 * @prop {1 | 2} [headingLevel] Of the phrase.
 	 * @prop {boolean} [framed] Draw the step in its own card; off inside a popup.
 	 * @prop {boolean} [autoAdvance] A step proved while on screen moves on by itself, after a moment.
+	 * @prop {() => void} [onBackFromStart] Back on the first step too, leaving the
+	 *   wizard: for a flow entered from a page before it, such as a question
+	 *   whose answer chose this flow. Without it the first step has no Back.
 	 */
 	import { tick } from 'svelte';
 	import { Check, ChevronLeft, ChevronRight } from '@lucide/svelte';
@@ -81,6 +84,7 @@
 		canConfirm = true,
 		phrase,
 		autoAdvance = false,
+		onBackFromStart = undefined,
 		onattest = () => {},
 		onundo = () => {},
 		headingLevel = 1,
@@ -198,12 +202,12 @@
 	<!-- Back, the done mark, and the one control that moves on. -->
 	<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
 		<div class="justify-self-start">
-			{#if currentIndex > 0}
+			{#if currentIndex > 0 || onBackFromStart}
 				<CircleButton
 					icon={ChevronLeft}
 					iconClassName="rtl:-scale-x-100"
 					label={labels.back}
-					onclick={() => goTo(currentIndex - 1)}
+					onclick={() => (currentIndex > 0 ? goTo(currentIndex - 1) : onBackFromStart?.())}
 				/>
 			{/if}
 		</div>
