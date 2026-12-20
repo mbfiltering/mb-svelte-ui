@@ -2019,7 +2019,7 @@ Label wrapper for form controls with optional description and info tooltip.
 | `infoLabel`     | `string`  | `''`        | Custom label for info lookup |
 | `infoDirectory` | `any`     | `null`      | Custom info directory for i18n |
 | `prefix`        | `snippet` | `undefined` | Optional content before label |
-| `suffix`        | `snippet` | `undefined` | Optional content after the label and its info (e.g. when it last changed) |
+| `aside`         | `snippet` | `undefined` | Optional content beside the control, on its inner side (e.g. when it last changed) |
 | `children`      | `snippet` | `undefined` | Control to render            |
 
 **Accessibility:** the row is a `role="group"` labelled by the visible label
