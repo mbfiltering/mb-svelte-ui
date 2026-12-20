@@ -172,8 +172,8 @@
 /* Medium viewport (combines horizontal md and vertical medium) */
 @custom-variant mdv (@media (min-width: 48rem) and (min-height: 43.75rem));
 
-/* Large viewport (combines horizontal lg and vertical tall) */
-@custom-variant lgv (@media (min-width: 64rem) and (min-height: 56.25rem));
+/* Large viewport (lg wide and 768px tall): SectionedPage's wide sidebar */
+@custom-variant lgv (@media (min-width: 64rem) and (min-height: 48rem));
 
 /* Extra large viewport (combines horizontal xl and vertical vtall) */
 @custom-variant xlv (@media (min-width: 80rem) and (min-height: 68.75rem));

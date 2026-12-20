@@ -4,6 +4,7 @@
 	import CircleButton from '../atoms/CircleButton.svelte';
 	import TextInput from '../atoms/TextInput.svelte';
 	import Grid from '../molecules/Grid.svelte';
+	import Tabs from '../molecules/Tabs.svelte';
 	import { fuzzyIncludes } from '../../utils/stringUtils.js';
 
 	// Props - Svelte 5 style
@@ -17,7 +18,7 @@
 		emptyMessage = 'No items found',
 		itemName = 'item',
 		itemNamePlural = '', // Optional plural form (if not provided, will auto-pluralize itemName)
-		filterTabs = [], // Array of { key, label, filterFn }
+		filterTabs = [], // Array of { key, label, filterFn, sortFn?, icon?, color? }: drawn by Tabs, so a tab may carry an icon and a colour; sortFn orders its items
 		// Column counts, forwarded to Grid. `columns` is the base (the grid only
 		// starts at 640px — below that Grid falls back to normal flow), and every
 		// other stop is opt-in: left null it inherits the stop below it. The
@@ -88,6 +89,11 @@
 	// First tab is the initial selection only; clicking a tab owns it afterwards.
 	// svelte-ignore state_referenced_locally
 	let activeFilter = $state(filterTabs.length > 0 ? filterTabs[0].key : null);
+	// Tabs can change while the list is open (more rows loaded): an active one that went away falls back to the first
+	$effect(() => {
+		if (filterTabs.length > 0 && !filterTabs.some((tab) => tab.key === activeFilter))
+			activeFilter = filterTabs[0].key;
+	});
 	let currentPage = $state(1);
 	let showAll = $state(false);
 
@@ -194,6 +200,8 @@
 			if (activeTab && activeTab.filterFn) {
 				tabFilteredItems = items.filter(activeTab.filterFn);
 			}
+			// A tab may also order its items (Recently changed: newest first)
+			if (activeTab?.sortFn) tabFilteredItems = tabFilteredItems.toSorted(activeTab.sortFn);
 		}
 
 		// Then apply search filter
@@ -295,27 +303,13 @@
 </script>
 
 <div class="space-y-4 compact:space-y-2" bind:this={rootEl}>
-	<!-- Filter Tabs -->
+	<!-- Filter Tabs: the one tab strip (Tabs), so a tab can carry an icon or a colour too -->
 	{#if filterTabs.length > 0}
-		<div
-			role="group"
-			aria-label={filtersLabel}
-			class="flex gap-2 border-b border-neutral-100 dark:border-zinc-750"
-		>
-			{#each filterTabs as tab}
-				<button
-					type="button"
-					onclick={() => (activeFilter = tab.key)}
-					aria-pressed={activeFilter === tab.key}
-					class="cursor-pointer border-b-2 px-4 py-2 text-sm transition-colors {activeFilter ===
-					tab.key
-						? 'border-azure-700 font-semibold text-azure-700 dark:border-azure-200 dark:text-azure-200'
-						: 'border-transparent font-medium text-gray-900/50 hover:text-azure-700 dark:text-gray-400 dark:hover:text-azure-200'}"
-				>
-					{tab.label}
-				</button>
-			{/each}
-		</div>
+		<Tabs
+			tabs={filterTabs.map(({ key, label, icon, color }) => ({ id: key, label, icon, color }))}
+			bind:active={activeFilter}
+			ariaLabel={filtersLabel}
+		/>
 	{/if}
 
 	<!-- Search Bar with Actions -->
@@ -358,7 +352,7 @@
 			{:else if isPartialView}
 				{paginatedItems.length} {ofText} {filteredItems.length} {pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
 			{:else}
-				{filteredItems.length} {pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
+				{filteredItems.length} {filteredItems.length === 1 ? itemName : pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
 			{/if}
 		</div>
 	{/if}

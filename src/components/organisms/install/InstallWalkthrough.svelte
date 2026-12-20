@@ -69,6 +69,8 @@
 	 * @prop {boolean} [supervised] The device is already supervised (the device
 	 *   portal): no supervise line, and no prerequisites.
 	 * @prop {boolean} [mdm] `ios_settings_mdm_config_mode_all_restrictions` is on: the MDM path.
+	 * @prop {() => void} [onBackFromStart] Passed to `Wizard`: Back on the first
+	 *   step leaves the walkthrough, for a host that asked something before it.
 	 */
 	import { onMount } from 'svelte';
 	import { CircleCheck } from '@lucide/svelte';
@@ -99,7 +101,8 @@
 		audience = 'customer',
 		handover = 'auto',
 		supervised = false,
-		mdm = false
+		mdm = false,
+		onBackFromStart = undefined
 	} = $props();
 
 	const FAST_POLL_MS = 5_000;
@@ -280,6 +283,7 @@
 			bind:index={viewIndex}
 			{canConfirm}
 			autoAdvance={mdm}
+			{onBackFromStart}
 			onattest={(id) => {
 				// A failure resurfaces on the profile link, which turns it on again first
 				if (steps.find((step) => step.id === id)?.configModeOnConfirm)

@@ -126,40 +126,49 @@
 	let magicSearchNoMatches = $state(false);
 	let contentArea = $state(null);
 	let overflowMenuOpen = $state(false);
-	// sm+ tab scroll fades, the same sentinel mechanism as Island's scrollBody
+	// Tab scroll fades (sideways on phones, down on sm+), the same sentinel mechanism as Island's scrollBody
 	let tabScrollEl = $state(null);
-	let tabTopSentinel = $state(null);
-	let tabBottomSentinel = $state(null);
-	let tabFadeTop = $state(false);
-	let tabFadeBottom = $state(false);
+	let tabStartSentinel = $state(null);
+	let tabEndSentinel = $state(null);
+	let tabFadeStart = $state(false);
+	let tabFadeEnd = $state(false);
 
 	// Derived state
 	let magicSearchActive = $derived(magicSearchEnabled && magicSearchQuery.trim().length > 0);
 	let tabsDisabled = $derived(magicSearchActive || !!takeover);
 
-	// Split sections into important (shown on bottom bar) and unimportant (tucked into overflow)
-	let importantSections = $derived(sections.filter((s) => !s.unimportant));
-	let unimportantSections = $derived(sections.filter((s) => s.unimportant));
-	let hasOverflowItems = $derived(unimportantSections.length > 0 || navActions.length > 0);
-	let unimportantSectionActive = $derived(unimportantSections.some((s) => s.key === activeSection));
-
 	// Every width lists the sections in the same order: the important ones, then the rest
-	let orderedSections = $derived([...importantSections, ...unimportantSections]);
+	let orderedSections = $derived([
+		...sections.filter((s) => !s.unimportant),
+		...sections.filter((s) => s.unimportant)
+	]);
 
 	$effect(() => {
-		if (!tabScrollEl || !tabTopSentinel || !tabBottomSentinel) return;
+		if (!tabScrollEl || !tabStartSentinel || !tabEndSentinel) return;
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
-					if (entry.target === tabTopSentinel) tabFadeTop = !entry.isIntersecting;
-					else tabFadeBottom = !entry.isIntersecting;
+					if (entry.target === tabStartSentinel) tabFadeStart = !entry.isIntersecting;
+					else tabFadeEnd = !entry.isIntersecting;
 				}
 			},
 			{ root: tabScrollEl }
 		);
-		observer.observe(tabTopSentinel);
-		observer.observe(tabBottomSentinel);
+		observer.observe(tabStartSentinel);
+		observer.observe(tabEndSentinel);
 		return () => observer.disconnect();
+	});
+
+	// Phone strip: slide the active tab clear of the fades (sideways only, never the page)
+	$effect(() => {
+		activeSection;
+		const tab = tabScrollEl?.querySelector('[aria-current="true"]');
+		if (!tab || tabScrollEl.scrollWidth <= tabScrollEl.clientWidth) return;
+		const box = tabScrollEl.getBoundingClientRect();
+		const r = tab.getBoundingClientRect();
+		const fade = 32;
+		const dx = r.left < box.left + fade ? r.left - box.left - fade : r.right > box.right - fade ? r.right - box.right + fade : 0;
+		if (dx) tabScrollEl.scrollBy({ left: dx, behavior: 'smooth' });
 	});
 
 	// Typing-vs-hotkey disambiguation. Bare printable keys are buffered briefly
@@ -491,8 +500,9 @@
 		<!-- Mobile: height fits icon button + in-flow label (not absolute — absolute labels
 		     collapsed to zero layout height and got clipped by overflow/h-18). -->
 		<!-- sm+: capped at the screen's height, so the tabs scroll rather than run off it -->
+		<!-- lgv (wide and 768px+ tall): header, labelled tabs; shorter screens keep the icon rail -->
 		<div
-			class="lg:w-96 fixed bottom-0 left-0 z-10 flex h-auto min-h-18 w-full shrink-0 flex-col space-y-4 sm:sticky sm:top-14 sm:max-h-[calc(100dvh-3.5rem)] sm:min-h-0 sm:w-24 sm:pt-8 sm:pb-4 compact:sm:space-y-2 compact:sm:pt-4 compact:sm:pb-2"
+			class="lgv:w-96 fixed bottom-0 left-0 z-10 flex h-auto min-h-18 w-full shrink-0 flex-col space-y-4 sm:sticky sm:top-14 sm:max-h-[calc(100dvh-3.5rem)] sm:min-h-0 sm:w-24 sm:pt-8 sm:pb-4 compact:sm:space-y-2 compact:sm:pt-4 compact:sm:pb-2"
 		>
 			{#if loading}
 				{#if sidebarSkeleton}
@@ -501,7 +511,7 @@
 			{:else}
 				<!-- Header slot (hidden on mobile, shown on desktop) -->
 				{#if header}
-					<div class="lg:inline-block hidden ps-4">
+					<div class="lgv:inline-block hidden ps-4">
 						{@render header()}
 					</div>
 				{/if}
@@ -510,107 +520,100 @@
 				<div
 					class="g2 no-scrollbar h-18 w-full overflow-x-auto overflow-y-auto border-t border-gray-900/25 bg-white p-2 pb-1.5 shadow-lg sm:flex sm:h-auto sm:min-h-0 sm:w-auto sm:flex-col sm:rounded-e-xl sm:border-0 sm:border-none sm:pb-2 dark:border-white/25 dark:bg-zinc-800"
 				>
-					<!-- The sm+ scroller sits inside the card, so its fade mask does not clip the card's shadow -->
+					<!-- The scroller sits inside the card, so its fade mask does not clip the card's shadow -->
 					<div
 						bind:this={tabScrollEl}
-						class="tab-scroll no-scrollbar sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain"
-						class:fade-top={tabFadeTop}
-						class:fade-bottom={tabFadeBottom}
+						class="tab-scroll no-scrollbar flex overflow-x-auto overscroll-x-contain sm:block sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain"
+						class:fade-start={tabFadeStart}
+						class:fade-end={tabFadeEnd}
 					>
-					<div bind:this={tabTopSentinel} class="-mb-px h-px" aria-hidden="true"></div>
+					<div bind:this={tabStartSentinel} class="-me-px w-px shrink-0 sm:me-0 sm:-mb-px sm:h-px sm:w-auto" aria-hidden="true"></div>
 					<!-- space-y only from sm up (vertical sidebar). On mobile the bar is horizontal —
 					     space-y would stagger tabs. Labels are in-flow under icons, so sm gap is modest. -->
 					<ul
 						aria-label={sectionsLabel}
-						class="flex items-start justify-evenly sm:space-y-3 lg:space-y-2 compact:sm:space-y-1.5 compact:lg:space-y-1 sm:inline sm:w-auto sm:justify-normal"
+						class="flex min-w-full shrink-0 items-start justify-evenly sm:min-w-0 sm:space-y-3 lgv:space-y-2 compact:sm:space-y-1.5 compact:lgv:space-y-1 sm:inline sm:w-auto sm:justify-normal"
 					>
 					<!-- Nav action buttons (hidden on mobile, shown on sm+ sidebar) -->
 					{#if navActions.length > 0}
 						<div
-							class="lg:mt-0 mt-1.5 px-1.5 sm:mt-1 hidden sm:flex flex-row justify-between gap-6 lg:gap-2 sm:flex-col {navActions.length > 2 ? 'lg:grid lg:grid-cols-2 lg:justify-items-stretch' : ''}"
+							class="lgv:mt-0 mt-1.5 px-1.5 sm:mt-1 hidden sm:flex flex-row justify-between gap-6 lgv:gap-2 sm:flex-col {navActions.length > 2 ? 'lgv:grid lgv:grid-cols-2 lgv:justify-items-stretch' : ''}"
 							>
 								{#each navActions as action}
 									<li class="flex flex-col items-center">
 										<button
-											class="cursor-pointer text-xs font-medium text-azure-700 hover:text-azure-900 hover:underline dark:text-azure-400 dark:hover:text-azure-600 sm:flex sm:justify-center sm:w-full lgv:block lg:block"
+											class="cursor-pointer text-xs font-medium text-azure-700 hover:text-azure-900 hover:underline dark:text-azure-400 dark:hover:text-azure-600 sm:flex sm:justify-center sm:w-full lgv:block"
 											title={action.title || action.label}
 											onclick={action.onclick}
 										>
-											<div class="lg:flex hidden gap-1">
+											<div class="lgv:flex hidden gap-1">
 												<action.icon size={16} />
-												<p class="lg:inline hidden">{action.label}</p>
+												<p class="lgv:inline hidden">{action.label}</p>
 											</div>
-											<div class="lg:hidden inline">
+											<div class="lgv:hidden inline">
 												<action.icon size={24} />
 											</div>
 										</button>
 										<!-- Sidebar label (sm to lg only) — in flow so it reserves height -->
-										<p class="hidden sm:block lg:hidden mt-0.5 max-w-full text-center text-[10px] leading-tight truncate font-medium text-azure-600 dark:text-azure-400">{action.label}</p>
+										<p class="hidden sm:block lgv:hidden mt-0.5 max-w-full text-center text-[10px] leading-tight truncate font-medium text-azure-600 dark:text-azure-400">{action.label}</p>
 									</li>
 								{/each}
 							</div>
 						{/if}
 
-					<!-- Section tabs (unimportant ones hidden on mobile) -->
+					<!-- Section tabs -->
 					{#each orderedSections as section (section.key)}
-						<li
-							class="flex flex-col items-center me-2 sm:me-0 px-0 sm:px-[1.375rem] lgv:px-0 lg:px-0 {section.unimportant
-								? 'hidden sm:list-item'
-								: ''}"
-						>
+						<li class="flex min-w-16 max-w-20 shrink-0 flex-col items-center me-2 sm:min-w-0 sm:max-w-none sm:me-0 px-0 sm:px-[1.375rem] lgv:px-0">
 								<button
 									type="button"
 									onclick={() => selectSection(section.key)}
 									title={section.name}
 									aria-current={activeSection === section.key ? 'true' : undefined}
-									class="g2 lg:px-4 flex lg:w-full items-center justify-between rounded-lg border px-2 py-2 compact:sm:py-1 transition-colors gap-1 sm:justify-center lgv:justify-between lg:justify-between {tabsDisabled
+									class="g2 lgv:px-4 flex lgv:w-full items-center justify-between rounded-lg border px-2 py-2 compact:sm:py-1 transition-colors gap-1 sm:justify-center lgv:justify-between {tabsDisabled
 										? 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-700/50 opacity-50 dark:border-gray-800/25 dark:bg-gray-900 dark:text-gray-200/50'
 										: activeSection === section.key
 											? 'cursor-pointer border-azure-500 bg-gradient-to-bl from-azure-500 to-azure-700 text-white hover:bg-azure-900'
 											: 'cursor-pointer border-azure-100 bg-azure-50 text-azure-700 hover:bg-azure-100 dark:border-zinc-750 dark:bg-zinc-800 dark:text-azure-200 dark:hover:bg-zinc-750'}"
 									disabled={tabsDisabled}
 								>
-								<div class="sm:flex-row sm:gap-2 flex items-center lg:gap-2">
+								<div class="sm:flex-row sm:gap-2 flex items-center lgv:gap-2">
 									{#if section.svgIcon}
 										<SvgIcon name={section.svgIcon} size="w-[18px] h-[18px]" />
 									{:else if section.icon}
 										<section.icon size={18} strokeWidth={2} />
 									{/if}
-										<p class="lg:inline-block hidden font-medium truncate">{section.name}</p>
+										<p class="lgv:inline-block hidden font-medium truncate">{section.name}</p>
 										{#if section.shortcut}
-											<div class="lg:inline-block hidden">
+											<div class="lgv:inline-block hidden">
 												<Kbd>Alt + Shift + {section.shortcut}</Kbd>
 											</div>
 										{/if}
 									</div>
 									{#if section.advanced}
-										<p class="lg:block hidden text-sm truncate">{advancedText}</p>
+										<p class="lgv:block hidden text-sm truncate">{advancedText}</p>
 									{/if}
 								</button>
 								<!-- Label under button (mobile + sm-to-lg sidebar, hidden at lg+) — in flow -->
-								<p class="lg:hidden mt-0.5 max-w-full text-center text-[10px] leading-tight truncate {tabsDisabled ? 'font-medium text-gray-400 dark:text-gray-500' : activeSection === section.key ? 'font-bold text-azure-700 dark:text-azure-200' : 'font-medium text-gray-500 dark:text-gray-400'}">{section.name}</p>
+								<p class="lgv:hidden mt-0.5 max-w-full text-center text-[10px] leading-tight truncate {tabsDisabled ? 'font-medium text-gray-400 dark:text-gray-500' : activeSection === section.key ? 'font-bold text-azure-700 dark:text-azure-200' : 'font-medium text-gray-500 dark:text-gray-400'}">{section.name}</p>
 							</li>
 						{/each}
 
-						<!-- Overflow / Ellipsis menu button (mobile only) -->
-						{#if hasOverflowItems}
-							<li class="flex flex-col items-center sm:hidden">
+						<!-- Ellipsis menu for the page's actions (mobile only) -->
+						{#if navActions.length > 0}
+							<li class="flex w-16 shrink-0 flex-col items-center sm:hidden">
 								<button
 									type="button"
 									onclick={() => (overflowMenuOpen = true)}
 									title={overflowMenuTitle}
-									class="g2 flex w-full items-center justify-center rounded-lg border px-2 py-2 transition-colors cursor-pointer {unimportantSectionActive
-										? 'border-azure-500 bg-gradient-to-bl from-azure-500 to-azure-700 text-white hover:bg-azure-900'
-										: 'border-azure-100 bg-azure-50 text-azure-700 hover:bg-azure-100 dark:border-zinc-750 dark:bg-zinc-800 dark:text-azure-200 dark:hover:bg-zinc-750'}"
+									class="g2 flex items-center justify-center rounded-lg border border-azure-100 bg-azure-50 px-2 py-2 text-azure-700 transition-colors cursor-pointer hover:bg-azure-100 dark:border-zinc-750 dark:bg-zinc-800 dark:text-azure-200 dark:hover:bg-zinc-750"
 								>
 									<Ellipsis size={18} strokeWidth={2} />
 								</button>
-								<!-- Mobile label: show active overflow section name (e.g. Billing) when one is selected -->
-								<p class="mt-0.5 max-w-full text-center text-[10px] leading-tight truncate {unimportantSectionActive ? 'font-bold text-azure-700 dark:text-azure-200' : 'font-medium text-gray-500 dark:text-gray-400'}">{unimportantSectionActive ? (unimportantSections.find((s) => s.key === activeSection)?.name || overflowMenuTitle) : overflowMenuTitle}</p>
+								<p class="mt-0.5 max-w-full text-center text-[10px] leading-tight truncate font-medium text-gray-500 dark:text-gray-400">{overflowMenuTitle}</p>
 							</li>
 						{/if}
 					</ul>
-					<div bind:this={tabBottomSentinel} class="-mt-px h-px" aria-hidden="true"></div>
+					<div bind:this={tabEndSentinel} class="-ms-px w-px shrink-0 sm:ms-0 sm:-mt-px sm:h-px sm:w-auto" aria-hidden="true"></div>
 					</div>
 				</div>
 			{/if}
@@ -632,9 +635,9 @@
 				<div role="alert" class="mb-4 px-4 py-3 text-red-alt-600 dark:text-red-alt-500">{error}</div>
 				<ControlButton onclick={onRetry} color="azure" size="md">{retryText}</ControlButton>
 			{:else}
-				<!-- Header on mobile (shown on mobile, hidden on desktop since it's in sidebar) -->
+				<!-- Header above the content until lgv puts it in the sidebar -->
 				{#if header}
-					<div data-takeover class="lg:hidden inline-block w-full">
+					<div data-takeover class="lgv:hidden inline-block w-full">
 						{@render header()}
 					</div>
 				{/if}
@@ -753,44 +756,10 @@
 	</div>
 </div>
 
-<!-- A section in the mobile overflow sheet; picking one closes it -->
-{#snippet sectionMenuItem(section, close)}
-	<li>
-		<button
-			type="button"
-			onclick={() => { selectSection(section.key); close(); }}
-			disabled={tabsDisabled}
-			class="{tabsDisabled
-				? 'cursor-not-allowed opacity-50 text-gray-400 dark:text-gray-500'
-				: activeSection === section.key
-					? 'cursor-pointer bg-azure-50 text-azure-700 dark:bg-azure-900/30 dark:text-azure-200'
-					: 'cursor-pointer text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-zinc-750'} g2 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors"
-		>
-			{#if section.svgIcon}
-				<SvgIcon name={section.svgIcon} size="w-[20px] h-[20px]" />
-			{:else if section.icon}
-				<section.icon size={20} strokeWidth={2} />
-			{/if}
-			<span class="{activeSection === section.key ? 'font-semibold' : 'font-medium'}">{section.name}</span>
-		</button>
-	</li>
-{/snippet}
-
-<!-- Overflow menu Modal (mobile) -->
+<!-- Page actions sheet (mobile) -->
 <Modal isOpen={overflowMenuOpen} onClose={() => (overflowMenuOpen = false)} verticalAlign="bottom">
 	<div class="g2 rounded-t-2xl bg-white p-4 pt-6 dark:bg-zinc-800">
 		<ul class="space-y-1">
-			<!-- Unimportant section tabs -->
-			{#each unimportantSections as section (section.key)}
-				{@render sectionMenuItem(section, () => (overflowMenuOpen = false))}
-			{/each}
-
-			<!-- Divider between sections and nav actions -->
-			{#if unimportantSections.length > 0 && navActions.length > 0}
-				<li class="py-1"><hr class="border-gray-200 dark:border-zinc-700" /></li>
-			{/if}
-
-			<!-- Nav action buttons -->
 			{#each navActions as action}
 				<li>
 					<button
@@ -807,38 +776,47 @@
 </Modal>
 
 <style>
-	/* Same mask as Island's scrollBody fades, sm+ only: the phone bar does not scroll vertically */
-	@property --tab-fade-top {
+	/* Same mask as Island's scrollBody fades: sideways on phones, down from sm */
+	@property --tab-fade-start {
 		syntax: '<length>';
 		inherits: false;
 		initial-value: 0px;
 	}
-	@property --tab-fade-bottom {
+	@property --tab-fade-end {
 		syntax: '<length>';
 		inherits: false;
 		initial-value: 0px;
 	}
 
+	.tab-scroll {
+		--tab-fade-dir: to right;
+		--tab-fade-start: 0px;
+		--tab-fade-end: 0px;
+		mask-image: linear-gradient(
+			var(--tab-fade-dir),
+			transparent,
+			#000 var(--tab-fade-start),
+			#000 calc(100% - var(--tab-fade-end)),
+			transparent
+		);
+		transition:
+			--tab-fade-start 150ms ease-out,
+			--tab-fade-end 150ms ease-out;
+	}
+	.tab-scroll:dir(rtl) {
+		--tab-fade-dir: to left;
+	}
+	.tab-scroll.fade-start {
+		--tab-fade-start: 1.5rem;
+	}
+	.tab-scroll.fade-end {
+		--tab-fade-end: 2rem;
+	}
+
 	@media (min-width: 40rem) {
-		.tab-scroll {
-			--tab-fade-top: 0px;
-			--tab-fade-bottom: 0px;
-			mask-image: linear-gradient(
-				to bottom,
-				transparent,
-				#000 var(--tab-fade-top),
-				#000 calc(100% - var(--tab-fade-bottom)),
-				transparent
-			);
-			transition:
-				--tab-fade-top 150ms ease-out,
-				--tab-fade-bottom 150ms ease-out;
-		}
-		.tab-scroll.fade-top {
-			--tab-fade-top: 1.5rem;
-		}
-		.tab-scroll.fade-bottom {
-			--tab-fade-bottom: 2rem;
+		.tab-scroll,
+		.tab-scroll:dir(rtl) {
+			--tab-fade-dir: to bottom;
 		}
 	}
 </style>

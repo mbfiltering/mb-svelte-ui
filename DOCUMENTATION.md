@@ -1170,6 +1170,24 @@ accessible name.
 
 ---
 
+### DeviceTypeIcon
+
+A device's kind as an icon, the one way every portal draws it: the platform's logo (`apple-logo`, `android-logo`, `mac-logo`, `chrome-logo`, `windows-logo`), Lucide's `Bot` for an MCGentic AI user (`device_type` `ai`), and Lucide's `CircleQuestionMark` for a device nothing has reported from yet (`isDeviceDetected`). `DeviceCard` draws its icon with it.
+
+```svelte
+<DeviceTypeIcon {device} size="w-6 h-6" title="iOS" />
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `device` | `{ device_type, device_info }` | | The device |
+| `size` | `string` | `'w-6 h-6'` | Width and height classes |
+| `className` | `string` | `''` | Extra classes, e.g. a text colour |
+| `title` | `string` | | Hover text |
+| `detected` | `boolean` | | Overrides `isDeviceDetected(device)` |
+
+---
+
 ### SvgIcon
 
 Inline SVG icons from `/static/icons` directory.
@@ -1535,7 +1553,8 @@ Device-focused list item built on top of `ListCard`, with plan and payment badge
 | `onSync`             | `function` | `null`         | Async sync handler. Receives the full `device` object              |
 | `onSyncStart`        | `function` | `null`         | Called with the derived device id when sync begins                 |
 | `onSyncEnd`          | `function` | `null`         | Called with the derived device id when sync finishes               |
-| `labels`             | `object`   | `{}`           | Label overrides for built-in copy                                  |
+| `labels`             | `object`   | `{}`           | Label overrides for built-in copy; `noDeviceDetected` is the info line for a device nothing has reported from |
+| `detected`           | `boolean`  | -              | Whether anything has reported from the device; read from `device` (`isDeviceDetected`) unless a host that rewrote `device_info` passes it |
 | `actions`            | `snippet`  | -              | Optional trailing actions snippet, rendered before the sync button |
 | `details`            | `snippet`  | -              | Extra lines under the device info, inside the row link             |
 
@@ -2024,6 +2043,7 @@ Label wrapper for form controls with optional description and info tooltip.
 | `infoLabel`     | `string`  | `''`        | Custom label for info lookup |
 | `infoDirectory` | `any`     | `null`      | Custom info directory for i18n |
 | `prefix`        | `snippet` | `undefined` | Optional content before label |
+| `aside`         | `snippet` | `undefined` | Optional content beside the control, on its inner side (e.g. when it last changed) |
 | `children`      | `snippet` | `undefined` | Control to render            |
 
 **Accessibility:** the row is a `role="group"` labelled by the visible label
@@ -2303,6 +2323,8 @@ and the host marks it done. Only a tick can be taken back (`onundo`), so
 unfinished step, and again when `startKey` changes; finishing a step lands on the
 next unfinished one; turning a page moves focus onto it.
 
+A flow can sit behind a question asked first, outside the numbered steps (which install, why it is being removed). The host draws that page with the same control row, and `onBackFromStart` gives the wizard's first step a Previous that goes back to it, so the pages before and inside the flow page the same way. `InstallWalkthrough` passes the prop through.
+
 ```svelte
 <Wizard
 	steps={[
@@ -2334,6 +2356,7 @@ next unfinished one; turning a page moves focus onto it.
 | `headingLevel` | `1 | 2` | `1` | Of the phrase |
 | `framed` | `boolean` | `true` | Draw the step in its own card; off inside a popup |
 | `autoAdvance` | `boolean` | `false` | A step proved while on screen moves on by itself after 1.5 s; focus stays put |
+| `onBackFromStart` | `() => void` | | Previous on the first step too, leaving the wizard: for a flow entered from a page before it (a question whose answer chose the flow). Without it the first step has no Previous |
 
 `progress` is `{ completed, total, current, onSummary }`.
 
@@ -2605,7 +2628,7 @@ Searchable, filterable list with optional bulk selection.
 | `specialFilters`    | `object`  | `{}`               | Special keyword filters          |
 | `emptyMessage`      | `string`  | `'No items found'` | Empty state message              |
 | `itemName`          | `string`  | `'item'`           | Singular item name               |
-| `filterTabs`        | `array`   | `[]`               | Tab filter definitions           |
+| `filterTabs`        | `array`   | `[]`               | Tab filter definitions (`Tabs`: optional icon, color) |
 | `columns`           | `number`  | `1`                | Grid columns (base; the grid itself starts at 640px) |
 | `columnsSm`         | `number`  | `null`             | Columns at 640px+                |
 | `columnsSm2`        | `number`  | `null`             | Columns at 700px+                |
@@ -2666,9 +2689,14 @@ Searchable, filterable list with optional bulk selection.
 ```javascript
 [
 	{ key: 'all', label: 'All', filterFn: () => true },
-	{ key: 'active', label: 'Active', filterFn: (item) => item.active }
+	{ key: 'active', label: 'Active', icon: Check, filterFn: (item) => item.active }
 ];
 ```
+
+The strip is `Tabs`, so a tab may also carry an `icon` (a Lucide component) and a `color`
+(a `Tabs` palette key); both are optional. A tab may also carry a `sortFn` (a compare function) to order
+its items, e.g. newest change first. If the tabs change while the list is open and
+the active one goes away, the first tab becomes active.
 
 **specialFilters Format:**
 
@@ -2917,6 +2945,8 @@ page keeps both images behind CSS and hydration swaps in the single one.
 
 Complex page template with sidebar navigation, magic search, and section content.
 
+Three layouts: a bottom tab bar on phones; from `sm`, a narrow icon rail with the `header` above the content; from `lgv` (1024px wide **and** 768px tall), a wide sidebar with the `header` and labelled tabs. A short laptop screen keeps the rail, so the tabs are not squeezed under the header.
+
 **Import:**
 
 ```svelte
@@ -3035,7 +3065,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 | `onRetry`         | `function` | `() => {}` | Retry button handler         |
 | `searchPending`   | `boolean`  | `false`    | True while islands are still fetching after `loading` has cleared. During a search it shows `magicSearchPendingText` instead of the no-results message, which would be premature. |
 | `magicSearchPendingText` | `string` | `'Still loading. Some results may not show yet.'` | The line shown under the search bar while searching with `searchPending` set |
-| `overflowMenuTitle` | `string` | `'More'` | Title for the mobile overflow menu |
+| `overflowMenuTitle` | `string` | `'More'` | Title for the mobile page-actions menu |
 | `defaultIslandsExpanded` | `boolean` | `true` | Initial expanded state for all Islands rendered via `ctx.islandProps`. Captured on mount; users can still toggle expand/collapse all afterwards. |
 | `islandStates` | `object` | `{}` | Remembered expanded state per island key, read by `ctx.islandPropsFor(key)`. Captured on mount. Overrides `defaultIslandsExpanded` for the islands it names; collapse/expand all clears it. |
 | `onIslandStatesChange` | `function` | - | Receives the whole `islandStates` map whenever an island toggles or collapse/expand all clears it, for the host to save. |
@@ -3062,7 +3092,7 @@ Full page layout template: sticky header, loading progress bar, main content are
   svgIcon: 'custom',    // OR custom SVG icon name
   shortcut: 'I',        // Alt+Shift+{key} shortcut
   advanced: false,      // Show "advanced" label
-  unimportant: false    // When true, hidden from mobile bottom bar and tucked into overflow menu
+  unimportant: false    // When true, listed after the important sections at every width
 }
 ```
 
@@ -3174,23 +3204,32 @@ The search only looks inside the main content area. It runs on every keystroke a
 </div>
 ```
 
-**Mobile Overflow Menu:**
+**Mobile bottom bar:**
 
-On small screens (`< sm:`), the bottom navigation bar only shows "important" section tabs (those without `unimportant: true`). Section names appear under each icon (in normal document flow so they reserve height and are not clipped), with the active section name bolded. The same under-icon labels appear in the narrow `sm`–`lg` sidebar until the full inline label shows at `lg+`.
+On small screens (`< sm:`), the bottom bar lists every section tab in one row that scrolls sideways, with a fade at whichever end has more (start and end follow the page direction, so RTL works). Section names appear under each icon (in normal document flow so they reserve height and are not clipped), with the active section name bolded. The same under-icon labels appear in the narrow `sm`–`lg` sidebar until the full inline label shows at `lg+`. When the active tab changes, the row slides it clear of the fades; the page itself never scrolls for it.
 
-An ellipsis (`...`) button appears at the end of the bottom bar when there are overflow items. Tapping it opens a bottom-sheet Modal listing:
-- **Unimportant sections** — section tabs marked with `unimportant: true`
-- **Nav actions** — all `navActions` buttons (these are always hidden from the mobile bottom bar)
+An ellipsis (`...`) button ends the row when there are `navActions`; tapping it opens a bottom-sheet Modal listing them (they are always hidden from the mobile bottom bar).
 
-**Section order:** every width lists the important sections first and the unimportant ones after them, each group in `sections` order. The bottom bar and its overflow sheet already split them that way; the sidebar uses the same order so a tab is in the same place on every screen.
+**Section order:** every width lists the important sections first and the unimportant ones after them, each group in `sections` order, so a tab is in the same place on every screen.
 
-**Desktop sidebar:** on `sm:` and above there is no More. The sidebar is capped at the viewport's height (`max-h-[calc(100dvh-3.5rem)]`) and every tab is listed; when they do not fit, the tab list scrolls inside its card, with a fade at whichever end has more. The fades are the same sentinel + `IntersectionObserver` mask as `Island`'s `scrollBody`, applied from `sm:` only.
+**Desktop sidebar:** on `sm:` and above there is no ellipsis button. The sidebar is capped at the viewport's height (`max-h-[calc(100dvh-3.5rem)]`) and every tab is listed; when they do not fit, the tab list scrolls inside its card, with a fade at whichever end has more. The fades are the same sentinel + `IntersectionObserver` mask as `Island`'s `scrollBody`, turned from sideways to downwards at `sm:`.
 
 ---
 
 ## Utilities
 
 Helper functions and stores.
+
+### deviceDetected
+
+Whether anything has reported from a device yet. The API has no flag: a device made in a portal and not installed comes back as `device_type` `ios` with a placeholder `device_info`, `"ios no_data"` (core since November 2026) or `" :"` (before). Every portal asks here, so there is one place to change when the API says it outright.
+
+```javascript
+import { isDeviceDetected, UNDETECTED_DEVICE_INFO } from '@mbsmart/ui/utils';
+
+isDeviceDetected({ device_type: 'ios', device_info: 'ios no_data' }); // false
+isDeviceDetected({ device_type: 'ios', device_info: 'iPhone14,5 iOS:18.1' }); // true
+```
 
 ### categoryColors
 
