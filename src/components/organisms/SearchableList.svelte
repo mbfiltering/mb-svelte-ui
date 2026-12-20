@@ -42,7 +42,6 @@
 		children = undefined,
 		// Bulk selection props
 		bulk = false,
-		selectOnClick = false, // bulk: a click anywhere on a row ticks it (links, buttons and fields keep their own clicks)
 		selected = $bindable([]), // array of selected item ids (bind:selected)
 		selectedItems = $bindable([]), // array of selected item objects (bind:selectedItems)
 		selectId = 'id',
@@ -289,13 +288,6 @@
 	}
 
 	// Utility: check if item is selected
-	/** The row takes the click; the checkbox, and anything interactive in the row, keep theirs. */
-	function onRowClick(event, item) {
-		if (event.target instanceof Element && event.target.closest('a, button, input, label, select, textarea'))
-			return;
-		toggleSelect(item);
-	}
-
 	function isSelected(item) {
 		const id = getItemId(item);
 		return id !== undefined && id !== null && selected.indexOf(id) !== -1;
@@ -389,12 +381,7 @@
 		{:else}
 			{#each paginatedItems as item, index (idKey ? item[idKey] : item.package || item.url || item.id || index)}
 				{#if bulk}
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<div
-						class="flex items-center gap-3 {selectOnClick ? 'cursor-pointer' : ''}"
-						onclick={(event) => selectOnClick && onRowClick(event, item)}
-					>
+					<div class="flex items-center gap-3">
 						<div class="magicsearch-item flex items-start">
 							<Checkbox
 								checked={isSelected(item)}

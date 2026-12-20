@@ -2583,7 +2583,6 @@ Searchable, filterable list with optional bulk selection.
 | `emptyMessage`      | `string`  | `'No items found'` | Empty state message              |
 | `itemName`          | `string`  | `'item'`           | Singular item name               |
 | `filterTabs`        | `array`   | `[]`               | Tab filter definitions (`Tabs`: optional icon, color) |
-| `selectOnClick`     | `boolean` | `false`            | With `bulk`: a click anywhere on a row ticks it; links, buttons and fields keep their own clicks |
 | `columns`           | `number`  | `1`                | Grid columns (base; the grid itself starts at 640px) |
 | `columnsSm`         | `number`  | `null`             | Columns at 640px+                |
 | `columnsSm2`        | `number`  | `null`             | Columns at 700px+                |
