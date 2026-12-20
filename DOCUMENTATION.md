@@ -2582,7 +2582,7 @@ Searchable, filterable list with optional bulk selection.
 | `specialFilters`    | `object`  | `{}`               | Special keyword filters          |
 | `emptyMessage`      | `string`  | `'No items found'` | Empty state message              |
 | `itemName`          | `string`  | `'item'`           | Singular item name               |
-| `filterTabs`        | `array`   | `[]`               | Tab filter definitions           |
+| `filterTabs`        | `array`   | `[]`               | Tab filter definitions (`Tabs`: optional icon, color) |
 | `columns`           | `number`  | `1`                | Grid columns (base; the grid itself starts at 640px) |
 | `columnsSm`         | `number`  | `null`             | Columns at 640px+                |
 | `columnsSm2`        | `number`  | `null`             | Columns at 700px+                |
@@ -2643,9 +2643,13 @@ Searchable, filterable list with optional bulk selection.
 ```javascript
 [
 	{ key: 'all', label: 'All', filterFn: () => true },
-	{ key: 'active', label: 'Active', filterFn: (item) => item.active }
+	{ key: 'active', label: 'Active', icon: Check, filterFn: (item) => item.active }
 ];
 ```
+
+The strip is `Tabs`, so a tab may also carry an `icon` (a Lucide component) and a `color`
+(a `Tabs` palette key); both are optional. If the tabs change while the list is open and
+the active one goes away, the first tab becomes active.
 
 **specialFilters Format:**
 
