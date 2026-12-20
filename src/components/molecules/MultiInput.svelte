@@ -3,7 +3,7 @@
 	import CircleButton from '../atoms/CircleButton.svelte';
 	import Clipboard from '../atoms/Clipboard.svelte';
 	import TextInput from '../atoms/TextInput.svelte';
-	import { Pencil, Check, X, Eye, EyeClosed } from '@lucide/svelte';
+	import { Pencil, Check, X, Eye, EyeOff } from '@lucide/svelte';
 
 	// Props - Svelte 5 style
 	let {
@@ -159,7 +159,7 @@
 									title={visibleFields[field.key] ? 'Hide' : 'Show'}
 								>
 									{#if visibleFields[field.key]}
-										<EyeClosed size={20} />
+										<EyeOff size={20} />
 									{:else}
 										<Eye size={20} />
 									{/if}

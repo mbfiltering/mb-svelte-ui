@@ -14,11 +14,11 @@
 	prop rather than this component — they overlay the spinner without resizing.
 -->
 <script>
-	import { LoaderCircle } from '@lucide/svelte';
+	import { Loader } from '@lucide/svelte';
 
 	let { size = 32, color = 'text-gray-500', block = true, className = '' } = $props();
 </script>
 
 <div class="flex items-center justify-center {block ? 'py-8' : ''} {className}">
-	<LoaderCircle {size} class="animate-spin {color}" />
+	<Loader {size} class="animate-spin {color}" />
 </div>

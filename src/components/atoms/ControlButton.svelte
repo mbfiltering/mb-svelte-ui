@@ -1,5 +1,5 @@
 <script>
-	import { LoaderCircle } from '@lucide/svelte';
+	import { Loader } from '@lucide/svelte';
 
 	// Props - Svelte 5 style
 	let {
@@ -68,7 +68,7 @@
 	{#if loading && loadingLabel}
 		<!-- Explained wait: the label names what is happening, so it replaces the
 		     children outright and the button is free to resize around it. -->
-		<LoaderCircle size={spinnerSize[size] || 16} class="animate-spin" aria-hidden="true" />
+		<Loader size={spinnerSize[size] || 16} class="animate-spin" aria-hidden="true" />
 		<span>{loadingLabel}</span>
 	{:else}
 		<!-- Silent wait: the children keep their box so the button never resizes
@@ -84,7 +84,7 @@
 		</span>
 		{#if loading}
 			<span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-				<LoaderCircle size={spinnerSize[size] || 16} class="animate-spin" />
+				<Loader size={spinnerSize[size] || 16} class="animate-spin" />
 			</span>
 		{/if}
 	{/if}

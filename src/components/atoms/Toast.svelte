@@ -1,6 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
-	import { CheckCircle, XCircle, Info, AlertTriangle, X } from '@lucide/svelte';
+	import { CircleCheck, CircleX, Info, TriangleAlert, X } from '@lucide/svelte';
 
 	// Props - Svelte 5 style
 	let {
@@ -24,10 +24,10 @@
 
 	// Type-specific Lucide icons
 	const typeIcons = {
-		success: CheckCircle,
-		error: XCircle,
+		success: CircleCheck,
+		error: CircleX,
 		info: Info,
-		warning: AlertTriangle
+		warning: TriangleAlert
 	};
 
 	const IconComponent = $derived(typeIcons[type]);

@@ -15,7 +15,7 @@
 	 * it: the switch is busy, not unavailable. `saved` shows a tick for as long
 	 * as the host keeps it there.
 	 */
-	import { Check, LoaderCircle } from '@lucide/svelte';
+	import { Check, Loader } from '@lucide/svelte';
 	import SaveBadge from './SaveBadge.svelte';
 
 	let {
@@ -111,7 +111,7 @@
 				class:travel-off={travel === 'off'}
 			>
 				{#if saving}
-					<LoaderCircle size={12} strokeWidth={3} class="animate-spin text-azure-600" />
+					<Loader size={12} strokeWidth={3} class="animate-spin text-azure-600" />
 				{:else if status === 'saved'}
 					<Check size={12} strokeWidth={3} class="text-green-alt-600" />
 				{/if}

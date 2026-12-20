@@ -1128,7 +1128,7 @@ Loading placeholder with configurable rows and columns.
 
 ### Spinner
 
-Loading spinner with LoaderCircle icon, for a page or panel waiting on its data.
+Loading spinner with Loader icon, for a page or panel waiting on its data.
 
 **Import:**
 
