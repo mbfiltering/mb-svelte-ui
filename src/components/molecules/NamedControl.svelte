@@ -12,6 +12,8 @@
 		// left unset it falls back to Info's own English default.
 		infoAriaLabel = undefined,
 		prefix = undefined,
+		// Beside the label, after its info: a short note about the control (when it last changed)
+		suffix = undefined,
 		children = undefined
 	} = $props();
 
@@ -40,6 +42,9 @@
 					<Info label={infoLabel || label} {infoDirectory} ariaLabel={infoAriaLabel} />
 				{/if}
 			</span>
+			{#if suffix}
+				{@render suffix()}
+			{/if}
 		</div>
 		{#if description}
 			<div class="text-sm text-gray-600 dark:text-gray-300">{description}</div>
