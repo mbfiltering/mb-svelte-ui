@@ -350,7 +350,7 @@
 			{:else if isPartialView}
 				{paginatedItems.length} {ofText} {filteredItems.length} {pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
 			{:else}
-				{filteredItems.length} {pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
+				{filteredItems.length} {filteredItems.length === 1 ? itemName : pluralItemName}{bulk ? `, ${selected.length} ${selectedText}` : ''}
 			{/if}
 		</div>
 	{/if}
