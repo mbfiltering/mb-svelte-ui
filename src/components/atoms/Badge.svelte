@@ -24,8 +24,8 @@
 		mulberry:
 			'border-mulberry-700 bg-mulberry-100 text-mulberry-700 dark:border-mulberry-200/25 dark:bg-mulberry-800 dark:text-mulberry-200',
 		green:
-			'border-green-alt-500 bg-green-100 text-green-alt-700 dark:border-green-alt-200/25 dark:bg-green-800 dark:text-green-alt-200',
-		red: 'border-red-alt-500 bg-red-100 text-red-alt-700 dark:border-red-alt-200/25 dark:bg-red-800 dark:text-red-alt-200',
+			'border-green-alt-500 bg-green-alt-100 text-green-alt-700 dark:border-green-alt-200/25 dark:bg-green-alt-800 dark:text-green-alt-200',
+		red: 'border-red-alt-500 bg-red-alt-100 text-red-alt-700 dark:border-red-alt-200/25 dark:bg-red-alt-800 dark:text-red-alt-200',
 		orange:
 			'border-orange-alt-500 bg-orange-alt-100 text-orange-alt-700 dark:border-orange-alt-200/25 dark:bg-orange-alt-800 dark:text-orange-alt-200',
 		yellow:

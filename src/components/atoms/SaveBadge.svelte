@@ -1,5 +1,5 @@
 <script>
-	import { Check, LoaderCircle } from '@lucide/svelte';
+	import { Check, Loader } from '@lucide/svelte';
 
 	/**
 	 * SaveBadge
@@ -24,7 +24,7 @@
 		aria-hidden="true"
 	>
 		{#if status === 'saving'}
-			<LoaderCircle size={11} strokeWidth={3} class="animate-spin text-azure-600 dark:text-azure-300" />
+			<Loader size={11} strokeWidth={3} class="animate-spin text-azure-600 dark:text-azure-300" />
 		{:else}
 			<Check size={11} strokeWidth={3} class="text-green-alt-600 dark:text-green-alt-400" />
 		{/if}

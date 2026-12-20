@@ -1,5 +1,5 @@
 <script>
-	import { Eye, EyeClosed } from '@lucide/svelte';
+	import { Eye, EyeOff } from '@lucide/svelte';
 	import CircleButton from './CircleButton.svelte';
 
 	/**
@@ -15,7 +15,7 @@
 
 <CircleButton
 	onclick={toggle}
-	icon={visible ? EyeClosed : Eye}
+	icon={visible ? EyeOff : Eye}
 	iconSize={14}
 	size="sm"
 	color="ghost2"

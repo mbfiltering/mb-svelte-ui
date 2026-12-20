@@ -9,7 +9,7 @@
 > This file is the **API reference** — what each component takes and returns. For the
 > *design* rules that apply across every MB Smart surface (palette, light↔dark mappings,
 > corners, fonts, RTL, accessibility, browser tab titles) see
-> [STYLE-GUIDE.md](../mb-specs/resources/STYLE-GUIDE.md).
+> [STYLE-GUIDE.md](../mb-specs/dev-resources/STYLE-GUIDE.md).
 
 ---
 
@@ -58,6 +58,7 @@
    - [MultiInput](#multiinput)
    - [NamedControl](#namedcontrol)
    - [PageHeader](#pageheader)
+   - [SignInWait](#signinwait)
    - [Tabs](#tabs)
 4. [Organisms (Complex Components)](#organisms)
    - [InstallWalkthrough](#installwalkthrough)
@@ -200,6 +201,8 @@ Circular identity mark with a plain-SVG person glyph. Used by `AppShell`'s accou
 | `size`      | string | `h-8 w-8`  | Tailwind size classes for the circle                                  |
 | `className` | string | `''`       | Additional classes (hover states, ring, margin)                       |
 | `ariaLabel` | string | `''`       | Give it a name only when it stands alone; empty keeps it `aria-hidden` |
+| `owner`     | bool   | `false`    | Small crown on the circle's top edge: the signed-in person owns the account |
+| `technician` | bool  | `false`    | A wrench in the person's hand: a technician (admin) account          |
 
 **Usage:**
 
@@ -793,6 +796,8 @@ Dropdown group of navigation actions. The trigger matches `NavButton` styling an
 | `disabled` | `boolean` | `false` | Disables the trigger |
 | `className` | `string` | `''` | Additional CSS classes for the trigger |
 | `dropdownClassName` | `string` | `''` | Additional CSS classes for the dropdown container |
+| `trigger` | `snippet` | - | Replaces the trigger's content and styling (`className` only); receives `isOpen`. AppShell's account chip uses it |
+| `panelTop` | `snippet` | - | Rendered inside the panel above the items (AppShell's account list) |
 
 **Usage:**
 
@@ -1123,7 +1128,7 @@ Loading placeholder with configurable rows and columns.
 
 ### Spinner
 
-Loading spinner with LoaderCircle icon, for a page or panel waiting on its data.
+Loading spinner with Loader icon, for a page or panel waiting on its data.
 
 **Import:**
 
@@ -2062,6 +2067,24 @@ down a list and needs to name its own row (e.g. per-app or per-category rows).
 
 ---
 
+### SignInWait
+
+The whole screen while a sign-in hops between sites (central sign-in and its callback). A bare spinner, so the hop reads as one app; `auth.signing_in` under it after `slowAfter`; after `failAfter`, `auth.sign_in_slow`, a hint and a **Try again** button instead.
+
+```svelte
+<script>
+	import { SignInWait } from '@mbsmart/ui/molecules';
+</script>
+
+<SignInWait onretry={() => startIdentitySignIn(lang, true)} />
+```
+
+| Prop        | Type       | Default             | Description                          |
+| ----------- | ---------- | ------------------- | ------------------------------------ |
+| `slowAfter` | `number`   | `4000`              | ms before "Signing in…" shows        |
+| `failAfter` | `number`   | `20000`             | ms before the spinner gives way to the error |
+| `onretry`   | `function` | `location.reload()` | What **Try again** does              |
+
 ### PageHeader
 
 The title block a page with a way out wears: a labelled back pill on its own row, the `<h1>` under it, and an optional quieter line under that. As the page scrolls, a **compact bar** takes over — the pill loses its text, the title comes back beside it a size smaller, pinned under the app header. This is the phone-app idiom, and it works at every width.
@@ -2938,7 +2961,7 @@ Three layouts: a bottom tab bar on phones; from `sm`, a narrow icon rail with th
 
 Full page layout template: sticky header, loading progress bar, main content area, and a faded brand footer.
 
-**The header is identity, the footer is product.** The header carries the signed-in account (avatar + name) and the nav; the product name ("MB Smart Filtering", "MB Smart Technician") lives in the footer with the version, the way a copyright line does. Do not pass a product name as `userName` — that conflation is what made the two portals' headers mean different things.
+**The header is identity, the footer is product.** The header carries the nav and, at its end, the signed-in account (avatar + name), with an optional logo link home at its start; the product name ("MB Smart Filtering", "MB Smart Technician") lives in the footer with the version, the way a copyright line does. Do not pass a product name as `userName` — that conflation is what made the two portals' headers mean different things.
 
 **A long `userName` truncates; the header's controls never shrink**, so a long name cannot push them off the bar on a phone.
 
@@ -2949,7 +2972,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 ```svelte
 <script>
 	import { AppShell } from '@mbsmart/ui/templates';
-	import { LogOut, Settings, UserRoundPlus } from '@lucide/svelte';
+	import { LogOut, Settings, UserRoundPlus, UsersRound } from '@lucide/svelte';
 </script>
 ```
 
@@ -2958,10 +2981,16 @@ Full page layout template: sticky header, loading progress bar, main content are
 | Prop              | Type       | Default        | Description                                                        |
 | ----------------- | ---------- | -------------- | ------------------------------------------------------------------ |
 | `userName`        | string     | `''`           | Signed-in account, shown beside the avatar (e.g. `tagintl`, a name) |
-| `userHref`        | string     | `/dashboard`   | Where the account chip links — normally the dashboard              |
-| `homeLabel`       | string     | `'Home'`       | Accessible name for the chip link; pass a translated string        |
+| `accountItems`    | `NavItem[]`| `[]`           | The account chip's menu (e.g. Manage accounts, Sign out). Empty makes the chip a link to `userHref` |
+| `accountSwitch`   | array      | `[]`           | Other accounts to switch to, above `accountItems`, styled as the account chip, indented, with an arrow on hover: `[{ label, detail, href, owner, technician }]` (`owner`, `technician` as on Avatar). Leave out the current account |
+| `userHref`        | string     | `/dashboard`   | Where the chip links when there is no `accountItems`               |
+| `userOwner`       | bool       | `false`        | Crown on the avatar (`Avatar`'s `owner`): the signed-in person owns the account |
+| `userTechnician`  | bool       | `false`        | Wrench on the avatar (`Avatar`'s `technician`): a technician account |
+| `homeLabel`       | string     | `'Home'`       | Accessible name for the chip; pass a translated string             |
 | `navItems`        | `NavItem[]`| `[]`           | Nav, rendered as an icon row on `sm+` and a hamburger below it (see [HeaderNav](#headernav)) |
 | `menuLabel`       | string     | `'Menu'`       | Accessible name for the hamburger; pass a translated string        |
+| `brandHref`       | string     | `''`           | The app's main page: shows the logo and `brandLabel` at the header's start, linking there |
+| `brandLabel`      | string     | `'MB Smart'`   | Text beside the header logo (hidden below `sm`, kept as the link's name) |
 | `productName`     | string     | `''`           | Product name in the footer. Empty hides the footer entirely        |
 | `brandIcon`       | string     | `mbsmart-logo` | Footer icon name for `SvgIcon`                                     |
 | `versionString`   | string     | `''`           | Version, appended to the product name after a `·`                  |
@@ -2977,8 +3006,11 @@ Full page layout template: sticky header, loading progress bar, main content are
 ```svelte
 <AppShell
 	userName={userId}
-	userHref="/{lang}/dashboard"
-	homeLabel={$t('nav.home')}
+	homeLabel={$t('nav.account')}
+	accountItems={[
+		{ href: IDENTITY_ACCOUNT_LINK, icon: UsersRound, label: $t('auth.manage_accounts') },
+		{ onclick: logout, icon: LogOut, label: $t('auth.sign_out'), color: 'red' }
+	]}
 	productName="MB Smart Technician"
 	versionString={VERSION_STRING}
 	menuLabel={$t('nav.menu')}
@@ -2987,8 +3019,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 			{ href: `/${lang}/dashboard/device/new`, icon: UserRoundPlus, label: $t('nav.newDevice') },
 			{ href: `/${lang}/dashboard/customers`, icon: Users, label: $t('customers.title') }
 		] },
-		{ href: `/${lang}/dashboard/settings`, icon: Settings, label: $t('nav.settings') },
-		{ onclick: logout, icon: LogOut, label: $t('auth.logout'), color: 'red' }
+		{ href: `/${lang}/dashboard/settings`, icon: Settings, label: $t('nav.settings') }
 	]}
 	loadingProgress={75}
 	isFullyLoaded={false}
@@ -3008,7 +3039,7 @@ Full page layout template: sticky header, loading progress bar, main content are
 
 - Full page layout with `min-h-screen` and neutral background
 - Sticky header (`sticky top-0 z-20`) with shadow
-- Account chip: `Avatar` + name, one link to `userHref`, shared hover — circle, glyph and name all move together, **lightening** in dark mode and darkening in light, and the name takes the same hover shade as the glyph
+- Account chip at the header's end: `Avatar` + name + chevron opening `accountItems` as a [NavDropdown](#navdropdown) panel at every width, shared hover — circle, glyph and name all move together, **lightening** in dark mode and darkening in light, and the name takes the same hover shade as the glyph
 - Nav collapses to a hamburger below `sm`, where labels become visible
 - Loading progress bar below header (sticky, animates)
 - Faded brand footer, in-flow after `<main>` — it sits at the bottom on short pages and scrolls away on long ones

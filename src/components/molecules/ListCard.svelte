@@ -1,5 +1,5 @@
 <script>
-	import { SquareArrowOutUpRight } from '@lucide/svelte';
+	import { ChevronRight, ExternalLink } from '@lucide/svelte';
 
 	let {
 		href = '#',
@@ -34,7 +34,7 @@
 			title={openInNewTabLabel}
 			aria-label={openInNewTabLabel}
 		>
-			<SquareArrowOutUpRight size="16" strokeWidth="2" aria-hidden="true" />
+			<ExternalLink size="16" strokeWidth="2" aria-hidden="true" />
 		</a>
 	{/if}
 {/snippet}
@@ -80,15 +80,11 @@
 		{/if}
 		{@render newTabLink()}
 		{#if showArrow}
-			<svg
-				class="h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500 rtl:rotate-180"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
+			<ChevronRight
+				size={20}
+				class="shrink-0 text-gray-400 dark:text-gray-500 rtl:rotate-180"
 				aria-hidden="true"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-			</svg>
+			/>
 		{/if}
 	</div>
 {/if}

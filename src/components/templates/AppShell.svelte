@@ -1,6 +1,8 @@
 <script>
+	import { ArrowRight, ChevronDown } from '@lucide/svelte';
 	import SvgIcon from '../atoms/SvgIcon.svelte';
 	import Avatar from '../atoms/Avatar.svelte';
+	import NavDropdown from '../atoms/NavDropdown.svelte';
 	import HeaderNav from '../molecules/HeaderNav.svelte';
 
 	/**
@@ -12,15 +14,21 @@
 	 * over it.
 	 *
 	 * Includes:
-	 * - Sticky header: account chip (avatar + name), app content, nav
+	 * - Sticky header: brand link, app content, nav, account chip (avatar + name)
 	 * - Optional loading progress bar
 	 * - Main content area
 	 * - Faded brand footer with the product name, version and an optional action
 	 */
 	let {
-		// Account chip (header, start side)
+		// Account chip (header, end side): a menu of `accountItems` (NavItem[]), else a link to `userHref`
 		userName = '',
+		accountItems = [],
+		// Other accounts to switch to, atop that menu: `[{ label, detail, href, owner, technician }]` (see Avatar)
+		accountSwitch = [],
 		userHref = '/dashboard',
+		// Crown on the avatar: the signed-in person owns this account; wrench: a technician account
+		userOwner = false,
+		userTechnician = false,
 		homeLabel = 'Home',
 
 		// Nav (header, end side) — see HeaderNav for the NavItem shape
@@ -33,7 +41,9 @@
 		// precedes <main> on every page.
 		skipToContentLabel = 'Skip to main content',
 
-		// Brand (footer)
+		// Brand: header start (when `brandHref` is set) and footer
+		brandHref = '',
+		brandLabel = 'MB Smart',
 		productName = '',
 		brandIcon = 'mbsmart-logo',
 		versionString = '',
@@ -53,6 +63,55 @@
 		children = undefined
 	} = $props();
 </script>
+
+{#snippet chip()}
+	<Avatar
+		owner={userOwner}
+		technician={userTechnician}
+		className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
+	/>
+	{#if userName}
+		<!-- leading-normal, not leading-none: `truncate` clips overflow, and a
+		     1em line box cuts the descenders off a name like "Greg". -->
+		<span
+			class="min-w-0 truncate text-sm leading-normal font-semibold text-azure-700 transition-colors group-hover:text-azure-900 lg:text-base dark:text-azure-500 dark:group-hover:text-azure-100"
+		>
+			{userName}
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet accountList()}
+	<!-- Styled as the account chip; indented, with an arrow on hover pointing at the one you go into.
+	     Spaced so a crown clears the row above. -->
+	<ul class="mb-3 space-y-4 ps-6 pt-2">
+		{#each accountSwitch as account (account.href)}
+			<li>
+				<a href={account.href} class="g2 group relative flex items-center gap-2 rounded-lg">
+					<ArrowRight
+						size={16}
+						class="absolute -start-5 top-1/2 -translate-y-1/2 text-azure-700 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 dark:text-azure-500"
+						aria-hidden="true"
+					/>
+					<Avatar
+						owner={account.owner}
+						technician={account.technician}
+						className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
+					/>
+					<span class="min-w-0 flex-1">
+						<span
+							class="block truncate text-sm leading-normal font-semibold text-azure-700 transition-colors group-hover:text-azure-900 dark:text-azure-500 dark:group-hover:text-azure-100"
+							>{account.label}</span
+						>
+						{#if account.detail}
+							<span class="block truncate text-xs text-gray-600 dark:text-gray-300">{account.detail}</span>
+						{/if}
+					</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <!-- `--mb-header-h` is the sticky header's own height, published so that
      anything pinning itself underneath the header can read it instead of
@@ -74,27 +133,17 @@
 
 	<!-- Sticky Header -->
 	<header class="sticky top-0 z-20 h-14 bg-white px-4 py-2 shadow-lg dark:bg-zinc-800">
-		<div class="flex items-center justify-between gap-4">
-			<!-- Account chip: who is signed in, and the way home -->
-			<a
-				href={userHref}
-				class="group flex min-w-0 items-center gap-2.5"
-				aria-label={homeLabel}
-				data-sveltekit-reload
-			>
-				<Avatar
-					className="transition-colors group-hover:bg-azure-200 group-hover:text-azure-900 dark:group-hover:bg-azure-800 dark:group-hover:text-azure-100"
-				/>
-				{#if userName}
-					<!-- leading-normal, not leading-none: `truncate` clips overflow, and a
-					     1em line box cuts the descenders off a name like "Greg". -->
-					<span
-						class="truncate text-sm leading-normal font-semibold text-azure-700 transition-colors group-hover:text-azure-900 lg:text-base dark:text-azure-500 dark:group-hover:text-azure-100"
-					>
-						{userName}
-					</span>
-				{/if}
-			</a>
+		<div class="flex items-center gap-2 sm:gap-4">
+			{#if brandHref}
+				<a
+					href={brandHref}
+					class="flex shrink-0 items-center gap-2 text-azure-700 transition-colors hover:text-azure-900 dark:text-azure-500 dark:hover:text-azure-100"
+					aria-label={brandLabel}
+				>
+					<SvgIcon name={brandIcon} size="w-7 h-7" />
+					<span class="hidden text-base font-bold sm:inline">{brandLabel}</span>
+				</a>
+			{/if}
 
 			<!-- App content (search and the like), then the nav. Never shrinks, so a
 			     long name truncates instead of pushing these off the bar. -->
@@ -105,6 +154,39 @@
 				<nav aria-label={navLabel}>
 					<HeaderNav items={navItems} {menuLabel} />
 				</nav>
+			</div>
+
+			<!-- Account chip: who is signed in, opening the account menu -->
+			<div class="min-w-0">
+				{#if accountItems.length}
+					<NavDropdown
+						config={accountItems}
+						title={homeLabel}
+						className="group flex max-w-full items-center gap-2 rounded-lg"
+						dropdownClassName="max-w-[calc(100vw-2rem)]"
+						panelTop={accountSwitch.length ? accountList : undefined}
+					>
+						{#snippet trigger(isOpen)}
+							{@render chip()}
+							<ChevronDown
+								size={16}
+								strokeWidth={2}
+								class="shrink-0 text-azure-700 transition-transform dark:text-azure-500 {isOpen
+									? 'rotate-180'
+									: ''}"
+							/>
+						{/snippet}
+					</NavDropdown>
+				{:else}
+					<a
+						href={userHref}
+						class="group flex items-center gap-2.5"
+						aria-label={homeLabel}
+						data-sveltekit-reload
+					>
+						{@render chip()}
+					</a>
+				{/if}
 			</div>
 		</div>
 	</header>

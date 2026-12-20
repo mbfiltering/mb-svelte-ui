@@ -73,7 +73,7 @@
 	 *   step leaves the walkthrough, for a host that asked something before it.
 	 */
 	import { onMount } from 'svelte';
-	import { BadgeCheck } from '@lucide/svelte';
+	import { CircleCheck } from '@lucide/svelte';
 	import { t } from '../../../utils/i18n/i18n.js';
 	import { language } from '../../../utils/i18n/languageStore.js';
 	import { loadInstallTranslations } from '../../../utils/install/i18n.js';
@@ -315,7 +315,7 @@
 
 			{#snippet summary()}
 				<div class="space-y-5 py-4 text-center">
-					<BadgeCheck
+					<CircleCheck
 						size={76}
 						strokeWidth={1.5}
 						class="mx-auto text-green-alt-600 dark:text-green-alt-300"

@@ -1,5 +1,5 @@
 <script>
-	import { LoaderCircle } from '@lucide/svelte';
+	import { Loader } from '@lucide/svelte';
 
 	// Props - Svelte 5 style
 	let {
@@ -90,7 +90,7 @@
 	     Otherwise a same-size spinner stands in for it, so the circle holds its
 	     shape either way. -->
 	{#if loading && !spinIcon}
-		<LoaderCircle size={iconSize} class="shrink-0 animate-spin {iconClassName}" aria-hidden="true" />
+		<Loader size={iconSize} class="shrink-0 animate-spin {iconClassName}" aria-hidden="true" />
 	{:else if Icon}
 		<Icon
 			size={iconSize}
