@@ -12,6 +12,8 @@
 		// left unset it falls back to Info's own English default.
 		infoAriaLabel = undefined,
 		prefix = undefined,
+		// Beside the control, on its inner side: a short note about it (when it last changed)
+		aside = undefined,
 		children = undefined
 	} = $props();
 
@@ -50,7 +52,14 @@
 			{/if}
 		</div>
 	</div>
-	<div class="ms-auto">
-		{@render children?.()}
-	</div>
+	{#if aside}
+		<div class="ms-auto flex items-center gap-3">
+			{@render aside()}
+			{@render children?.()}
+		</div>
+	{:else}
+		<div class="ms-auto">
+			{@render children?.()}
+		</div>
+	{/if}
 </div>
