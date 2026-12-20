@@ -18,7 +18,7 @@
 		emptyMessage = 'No items found',
 		itemName = 'item',
 		itemNamePlural = '', // Optional plural form (if not provided, will auto-pluralize itemName)
-		filterTabs = [], // Array of { key, label, filterFn, icon?, color? }: drawn by Tabs, so a tab may carry an icon and a colour
+		filterTabs = [], // Array of { key, label, filterFn, sortFn?, icon?, color? }: drawn by Tabs, so a tab may carry an icon and a colour; sortFn orders its items
 		// Column counts, forwarded to Grid. `columns` is the base (the grid only
 		// starts at 640px — below that Grid falls back to normal flow), and every
 		// other stop is opt-in: left null it inherits the stop below it. The
@@ -200,6 +200,8 @@
 			if (activeTab && activeTab.filterFn) {
 				tabFilteredItems = items.filter(activeTab.filterFn);
 			}
+			// A tab may also order its items (Recently changed: newest first)
+			if (activeTab?.sortFn) tabFilteredItems = tabFilteredItems.toSorted(activeTab.sortFn);
 		}
 
 		// Then apply search filter

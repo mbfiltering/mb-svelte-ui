@@ -2649,7 +2649,8 @@ Searchable, filterable list with optional bulk selection.
 ```
 
 The strip is `Tabs`, so a tab may also carry an `icon` (a Lucide component) and a `color`
-(a `Tabs` palette key); both are optional. If the tabs change while the list is open and
+(a `Tabs` palette key); both are optional. A tab may also carry a `sortFn` (a compare function) to order
+its items, e.g. newest change first. If the tabs change while the list is open and
 the active one goes away, the first tab becomes active.
 
 **specialFilters Format:**
