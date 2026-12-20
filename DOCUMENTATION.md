@@ -1165,6 +1165,24 @@ accessible name.
 
 ---
 
+### DeviceTypeIcon
+
+A device's kind as an icon, the one way every portal draws it: the platform's logo (`apple-logo`, `android-logo`, `mac-logo`, `chrome-logo`, `windows-logo`), Lucide's `Bot` for an MCGentic AI user (`device_type` `ai`), and Lucide's `CircleQuestionMark` for a device nothing has reported from yet (`isDeviceDetected`). `DeviceCard` draws its icon with it.
+
+```svelte
+<DeviceTypeIcon {device} size="w-6 h-6" title="iOS" />
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `device` | `{ device_type, device_info }` | | The device |
+| `size` | `string` | `'w-6 h-6'` | Width and height classes |
+| `className` | `string` | `''` | Extra classes, e.g. a text colour |
+| `title` | `string` | | Hover text |
+| `detected` | `boolean` | | Overrides `isDeviceDetected(device)` |
+
+---
+
 ### SvgIcon
 
 Inline SVG icons from `/static/icons` directory.
@@ -1530,7 +1548,8 @@ Device-focused list item built on top of `ListCard`, with plan and payment badge
 | `onSync`             | `function` | `null`         | Async sync handler. Receives the full `device` object              |
 | `onSyncStart`        | `function` | `null`         | Called with the derived device id when sync begins                 |
 | `onSyncEnd`          | `function` | `null`         | Called with the derived device id when sync finishes               |
-| `labels`             | `object`   | `{}`           | Label overrides for built-in copy                                  |
+| `labels`             | `object`   | `{}`           | Label overrides for built-in copy; `noDeviceDetected` is the info line for a device nothing has reported from |
+| `detected`           | `boolean`  | -              | Whether anything has reported from the device; read from `device` (`isDeviceDetected`) unless a host that rewrote `device_info` passes it |
 | `actions`            | `snippet`  | -              | Optional trailing actions snippet, rendered before the sync button |
 | `details`            | `snippet`  | -              | Extra lines under the device info, inside the row link             |
 
@@ -3169,6 +3188,17 @@ An ellipsis (`...`) button ends the row when there are `navActions`; tapping it 
 ## Utilities
 
 Helper functions and stores.
+
+### deviceDetected
+
+Whether anything has reported from a device yet. The API has no flag: a device made in a portal and not installed comes back as `device_type` `ios` with a placeholder `device_info`, `"ios no_data"` (core since November 2026) or `" :"` (before). Every portal asks here, so there is one place to change when the API says it outright.
+
+```javascript
+import { isDeviceDetected, UNDETECTED_DEVICE_INFO } from '@mbsmart/ui/utils';
+
+isDeviceDetected({ device_type: 'ios', device_info: 'ios no_data' }); // false
+isDeviceDetected({ device_type: 'ios', device_info: 'iPhone14,5 iOS:18.1' }); // true
+```
 
 ### categoryColors
 

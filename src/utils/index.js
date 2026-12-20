@@ -3,6 +3,7 @@ import '../version.js';
 // Utils barrel export
 export * from './categoryColors.js';
 export * from './dateTime.js';
+export * from './deviceDetected.js';
 export * from './dismiss.js';
 export * from './fieldError.js';
 export * from './fonts.js';

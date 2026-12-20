@@ -1,6 +1,7 @@
 <script>
 	import { RefreshCw } from '@lucide/svelte';
-	import { Badge, SvgIcon } from '../atoms/index.js';
+	import { Badge, DeviceTypeIcon } from '../atoms/index.js';
+	import { isDeviceDetected } from '../../utils/deviceDetected.js';
 	import ListCard from './ListCard.svelte';
 
 	let {
@@ -26,20 +27,14 @@
 		onSyncStart = null,
 		onSyncEnd = null,
 		labels = {},
+		// Whether anything has reported from the device (`isDeviceDetected`); only
+		// for a host that rewrote `device_info` for display before passing it.
+		detected = undefined,
 		// Extra lines under the device info, inside the row link.
 		details = undefined,
 		// Aliased: the `actions` snippet below would otherwise shadow this prop.
 		actions: actionsSnippet = undefined
 	} = $props();
-
-	const deviceIcons = {
-		ios: 'apple-logo',
-		android: 'android-logo',
-		mac: 'mac-logo',
-		chrome: 'chrome-logo',
-		windows: 'windows-logo',
-		default: 'squircle-dashed'
-	};
 
 	const mergedLabels = $derived({
 		unknownDevice: 'Unknown device',
@@ -51,13 +46,14 @@
 		syncDevice: 'Sync device',
 		notYetSupportedInPortal: 'Not yet supported in portal',
 		openInNewTab: 'Open in new tab',
+		noDeviceDetected: 'No device detected yet',
 		...labels
 	});
 
 	const deviceId = $derived(String(device?.id ?? ''));
 	const deviceName = $derived(device?.name || deviceId || mergedLabels.unknownDevice);
-	const deviceType = $derived(String(device?.device_type ?? device?.deviceType ?? '').toLowerCase());
 	const deviceInfo = $derived(device?.device_info ?? device?.deviceInfo ?? device?.deviceModel ?? '');
+	const isDetected = $derived(detected ?? isDeviceDetected(device));
 	const isPro = $derived(Boolean(device?.is_pro ?? device?.isPro ?? false));
 	const paymentStatus = $derived(String(device?.payment_status ?? device?.paymentStatus ?? ''));
 	const isBlockAll = $derived(String(device?.account ?? '') === '-tag--tagblockall-');
@@ -68,11 +64,6 @@
 
 	let internalSyncing = $state(false);
 	const isSyncing = $derived(syncing || internalSyncing);
-
-	function getDeviceIcon(type) {
-		if (!type) return deviceIcons.default;
-		return deviceIcons[type] || deviceIcons.default;
-	}
 
 	async function handleSync(event) {
 		event.preventDefault();
@@ -107,8 +98,9 @@
 		{#if showIcon}
 			<div class="flex shrink-0 flex-col items-center">
 				<div class="flex h-10 w-10 compact:h-8 compact:w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-zinc-750">
-					<SvgIcon
-						name={getDeviceIcon(deviceType)}
+					<DeviceTypeIcon
+						{device}
+						detected={isDetected}
 						size="w-5 h-5"
 						className="text-gray-700 dark:text-gray-200"
 					/>
@@ -140,7 +132,9 @@
 		{#if showLinkcode && linkcode}
 			<p class="truncate text-xs text-gray-500 dark:text-gray-400">{linkcode}</p>
 		{/if}
-		{#if showDeviceInfo && deviceInfo && deviceInfo !== ' :'}
+		{#if showDeviceInfo && !isDetected}
+			<p class="truncate text-xs text-gray-500 dark:text-gray-400">{mergedLabels.noDeviceDetected}</p>
+		{:else if showDeviceInfo && deviceInfo}
 			<p class="truncate text-xs text-gray-500 dark:text-gray-400">{deviceInfo}</p>
 		{/if}
 		{#if showNote && note}
