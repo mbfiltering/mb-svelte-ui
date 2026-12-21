@@ -1,13 +1,13 @@
 <script>
-	import { Bot, CircleQuestionMark } from '@lucide/svelte';
+	import { Bot, SquircleDashed } from '@lucide/svelte';
 	import SvgIcon from './SvgIcon.svelte';
 	import { isDeviceDetected } from '../../utils/deviceDetected.js';
 
 	/**
 	 * A device's kind as an icon, the one way every portal draws it: the
-	 * platform's logo, a robot for an MCGentic AI user, and a question mark for
-	 * a device nothing has reported from yet (`isDeviceDetected`), whose type
-	 * the API only guesses.
+	 * platform's logo, a robot for an MCGentic AI user, and an empty dashed
+	 * squircle for a device nothing has reported from yet (`isDeviceDetected`):
+	 * its system is missing, not unknown.
 	 *
 	 * @prop {{ device_type?: string, device_info?: string } | null | undefined} device
 	 * @prop {string} [size] Tailwind width and height, as `SvgIcon` takes them.
@@ -32,7 +32,7 @@
 
 <span class="inline-flex shrink-0 items-center justify-center" {title}>
 	{#if unknown}
-		<CircleQuestionMark class="{size} {className}" aria-hidden="true" />
+		<SquircleDashed class="{size} {className}" aria-hidden="true" />
 	{:else if type === 'ai'}
 		<Bot class="{size} {className}" aria-hidden="true" />
 	{:else}

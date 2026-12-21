@@ -1172,7 +1172,7 @@ accessible name.
 
 ### DeviceTypeIcon
 
-A device's kind as an icon, the one way every portal draws it: the platform's logo (`apple-logo`, `android-logo`, `mac-logo`, `chrome-logo`, `windows-logo`), Lucide's `Bot` for an MCGentic AI user (`device_type` `ai`), and Lucide's `CircleQuestionMark` for a device nothing has reported from yet (`isDeviceDetected`). `DeviceCard` draws its icon with it.
+A device's kind as an icon, the one way every portal draws it: the platform's logo (`apple-logo`, `android-logo`, `mac-logo`, `chrome-logo`, `windows-logo`), Lucide's `Bot` for an MCGentic AI user (`device_type` `ai`), and Lucide's `SquircleDashed` for a device nothing has reported from yet (`isDeviceDetected`): its system is missing, not unknown. `DeviceCard` draws its icon with it.
 
 ```svelte
 <DeviceTypeIcon {device} size="w-6 h-6" title="iOS" />
@@ -3222,12 +3222,13 @@ Helper functions and stores.
 
 ### deviceDetected
 
-Whether anything has reported from a device yet. The API has no flag: a device made in a portal and not installed comes back as `device_type` `ios` with a placeholder `device_info`, `"ios no_data"` (core since November 2026) or `" :"` (before). Every portal asks here, so there is one place to change when the API says it outright.
+Whether anything has reported from a device yet. The API has no flag: a device made in a portal and not installed comes back as `device_type` `ios` with a placeholder `device_info`: `"ios no_data"` from the device route (`" :"` before November 2026), `"ios OS:"` or `"OS:"` from the device lists and search (`model + " OS: " + os_version`). Every portal asks here, so there is one place to change when the API says it outright.
 
 ```javascript
 import { isDeviceDetected, UNDETECTED_DEVICE_INFO } from '@mbsmart/ui/utils';
 
 isDeviceDetected({ device_type: 'ios', device_info: 'ios no_data' }); // false
+isDeviceDetected({ device_type: 'ios', device_info: 'ios OS: ' }); // false
 isDeviceDetected({ device_type: 'ios', device_info: 'iPhone14,5 iOS:18.1' }); // true
 ```
 
