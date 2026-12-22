@@ -567,7 +567,8 @@ walkthrough (October 2026). It lives here because MHomsany asked for "the exact
 same flow" in the customer portal (its `/install` page) and the technician portal
 (the "iOS v2 setup" popup on an iOS device), and two copies of ~120 strings and a
 pager this subtle would drift. The reasoning behind the steps and their wording is
-in `mb-specs/tasks/ios-v2/`; read `ios-v2-status.md` there before changing a step.
+in `mb-specs/archive/2026-10-ios-v2-status.md`; read it, and the open asks in
+`mb-specs/tasks/ios-v2-open.md`, before changing a step.
 
 - **The host passes `api`, nothing else about core.** Both portals ask the same
   customer routes, the technician portal over its admin token after unlocking the

@@ -6,7 +6,7 @@
  * portal (`/{device_id}/install`, on the phone itself), which is why it lives
  * here: MHomsany asked for "the exact same flow" in each, and two copies of
  * a list this size drift. The reasoning behind each step's wording is recorded in
- * `mb-specs/tasks/ios-v2/`; this file keeps only what the code needs to say.
+ * `mb-specs/archive/2026-10-ios-v2-status.md`; this file keeps only what the code needs to say.
  *
  * **The order, since October 2026: link first, profile last.** "The profile or
  * the enrollment actually link MB Smart to the device. So enrollment should be at
